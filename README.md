@@ -14,10 +14,10 @@ Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp
 
 ### Första steget är din godkända Canvas-token
 
-1. Codex ger dig ett kommando att köra i din egen terminal. Klistra in den token du redan fått när terminalen ber om den. Inmatningen är dold.
-2. Välj dina kurser i terminalen. När Canvas har verifierat ditt konto sparar skriptet token lokalt i `~/Canvas-studiestod/installation.json`. Codex kan sedan använda API-synken utan att fråga efter token igen så länge den är giltig.
+1. Codex ger dig en länk till ett formulär som körs på din dator. Öppna länken, klistra in token i det maskerade fältet och välj **Fortsätt**. Om du redan har en lokal `keys.yaml` kan Codex använda den.
+2. Codex verifierar kontot, väljer kurserna du vill följa och gör den första Canvas-kollen. Om kursvalet behöver förtydligas frågar Codex i chatten. Du behöver inte öppna terminalen.
 
-API-synken använder Python 3.10 eller senare och curl. Du kan också använda Canvas i webbläsaren om du vill fortsätta utan API-synk.
+API-synken använder Python 3.10 eller senare och curl. Codex kör skriptet åt dig. Du kan också använda Canvas i webbläsaren om du vill fortsätta utan API-synk.
 
 ## Om du börjar i vanliga ChatGPT
 
@@ -40,4 +40,4 @@ Skillen skapar en synlig mapp som heter `Canvas-studiestod` direkt i din lokala 
 
 Canvas-innehåll som Codex läser för att svara kan behandlas av ChatGPT i båda lägena. Om du använder API-synk lagras även tokenfilen `installation.json` lokalt. Inkorgen hämtas separat när du uttryckligen ber om den. Canvas är källan för officiella besked.
 
-För att byta kurser kör du setup igen. För en utgången token kör du `setup --renew-token` och använder en ny token för samma Canvas-konto.
+Be Codex uppdatera kursvalet om det ändras. Om din token går ut kan du lämna en ny för samma Canvas-konto på samma sätt.

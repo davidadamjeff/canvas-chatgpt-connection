@@ -11,7 +11,7 @@ Om studenten börjar i vanliga Chat-läget, föreslå att de öppnar en Work-cha
 
 När användaren just har bett Codex hämta skillen, läs den installerade filen direkt. Du kan börja guida samma tur även om skillen inte syns i väljaren ännu. Ge ett steg åt gången och anpassa nästa steg efter vad användaren redan gjort.
 
-Vid första installationen, utgå från att studenten redan har en godkänd Canvas-token för verktyget. Säg att det första steget är att klistra in den i sin lokala terminal och gå direkt till [API-installationen](#ställ-in-lokal-api-synk). Be inte studenten skapa en token som en del av installationen. Vid senare kontroller, använd den sparade API-installationen om den finns. Följ webbläsarflödet när studenten väljer det eller behöver fortsätta utan en fungerande API-token.
+Vid första anslutningen, utgå från att studenten redan har en godkänd Canvas-token för verktyget. Följ [API-anslutningen](#ställ-in-lokal-api-synk) och kör stegen åt studenten. Vid senare kontroller, använd den sparade anslutningen om den finns. Följ webbläsarflödet när studenten väljer det eller behöver fortsätta utan en fungerande API-token.
 
 För Magisterprogram i ledarskap på HV, läs [programguiden](references/hv-saled.md). Utgå från inloggningen och kursrummen på studentens eget konto.
 
@@ -30,12 +30,14 @@ Om kursen saknas i Översikt, kontrollera **Kurser → Alla kurser**. Om ett rum
 
 ## Ställ in lokal API-synk
 
-Använd `scripts/sync_canvas.py` i den här skillmappen. Den fungerar både installerad som personlig skill och i ett klonat projekt. Hitta den faktiska sökvägen via denna `SKILL.md`. Kör med Python 3.10+ och curl på användarens dator. Använd exempelvis `python3` på macOS/Linux eller `py -3` på Windows. Läs aldrig innehållet i `~/Canvas-studiestod/installation.json` i Codex. Filen innehåller användarens Canvas-token.
+Använd `scripts/sync_canvas.py` i den här skillmappen. Hitta sökvägen via denna `SKILL.md`. Kör stegen själv med Python 3.10+ och curl på studentens dator. Studenten ska kunna slutföra flödet utan att öppna terminalen. Låt skriptet läsa filvärdena direkt. Läs inte in `keys.yaml` eller `installation.json` i chatten eller verktygsutdata.
 
-1. Visa studenten det kompletta kommandot för att köra `setup` i sin egen terminal. Använd den faktiska absoluta sökvägen till skriptet inom citattecken och kontrollera att lokal Python och curl finns. Be studenten köra kommandot själv. Högskolan Västs Canvas-adress är förvald. När den dolda tokenfrågan visas klistrar studenten in sin godkända token i terminalen.
-2. Canvas listar studentens aktiva kurser efter att den kontrollerat token. Studenten väljer kursnummer och säger till när terminalen visar ”Canvas är anslutet”. Skriptet har då sparat token lokalt i `installation.json`. Kör första `sync` och ge en kort Canvas-koll med källänkar.
+1. Använd en lokal `keys.yaml` om studenten redan har valt en sådan. Kör annars `scripts/capture_token.py` på datorn i en process som får fortsätta i bakgrunden. Ge studenten den lokala länken som skrivs ut som `form_url`. Låt studenten öppna länken själv, klistra in token i det dolda fältet och klicka **Fortsätt**. Vänta på att processen returnerar `keys_file` och gå vidare utan att be om ett extra chattmeddelande. För ett annat lärosäte, lägg till `--canvas-url` med dess bekräftade Canvas-adress. Läs eller styr inte formulärfliken medan studenten fyller i fältet.
 
-För att ändra kursvalet guidar du till samma `setup` igen. Vid 401, be användaren kontrollera att den godkända integrationens token för rätt konto och domän fortfarande är giltig. Visa kommandot med `setup --renew-token` när en ny token har utfärdats för samma konto.
+2. Kör `setup --keys-file "<absolut sökväg till filen>"` för att verifiera kontot och lista aktiva kurser. För ett annat lärosäte, lägg till `--canvas-url` med dess bekräftade Canvas-adress. Välj kurser som studenten bett om eller entydigt kan kopplas till deras program. Fråga i chatten bara om kursvalet är oklart.
+3. Kör samma kommando med `--course-id` en gång per vald kurs. Skriptet sparar verifierad åtkomst och kursval i `installation.json`. Ta bort den tillfälliga kopian om den skapades av formuläret när den inte längre behövs. Behåll studentens egna filer. Kör sedan första `sync`, spara översikten och sammanfatta den i chatten.
+
+För att ändra kursval med sparad åtkomst, kör `setup --list-courses` och sedan `setup --course-id …`. Vid 401, hjälp studenten att lämna en ny utfärdad token för samma konto via lokalt formulär eller fil.
 
 ## Kolla Canvas med API-synk
 

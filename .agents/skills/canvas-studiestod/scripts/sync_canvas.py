@@ -30,6 +30,7 @@ SUMMARY_FILE = PROJECT_ROOT / "CANVAS-AKTUELLT.md"
 LAST_RUN_FILE = PROJECT_ROOT / ".study-tools" / "canvas-last-run.json"
 LOCK_FILE = PROJECT_ROOT / ".study-tools" / "canvas-sync.lock"
 GLOBAL_OUTPUT_DIR = PROJECT_ROOT / "CANVAS"
+DEFAULT_CANVAS_ORIGIN = "https://hv.instructure.com"
 GLOBAL_CONTEXT = {"id": "self", "code": "GLOBAL", "name": "Canvas-konto"}
 CANVAS_REQUEST_ATTEMPTS = 3
 CANVAS_REQUEST_TIMEOUT_SECONDS = 45
@@ -88,7 +89,7 @@ def canvas_origin(value: str) -> str:
         or parsed.path not in ("", "/")
         or parsed.params or parsed.query or parsed.fragment
     ):
-        raise RuntimeError("Ange Canvas startsida, till exempel https://hv.instructure.com")
+        raise RuntimeError(f"Ange Canvas startsida, till exempel {DEFAULT_CANVAS_ORIGIN}")
     return f"https://{parsed.netloc}"
 
 
@@ -1742,16 +1743,69 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
     return report
 
 
-def setup(renew_token: bool) -> None:
+def read_keys_file(path: Path) -> tuple[str, str]:
+    """Read the Canvas key file format without exposing values in errors."""
+    try:
+        with path.expanduser().open(encoding="utf-8-sig") as file:
+            content = file.read(4097)
+    except (OSError, UnicodeError):
+        raise RuntimeError("Kunde inte läsa den lokala keys.yaml-filen.") from None
+    fields = {}
+    lines = [
+        line.rstrip() for line in content.splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    error = "keys.yaml ska ha en canvas-sektion med base_url och access_token."
+    if len(content) > 4096 or not lines or lines[0] != "canvas:":
+        raise RuntimeError(error)
+    for line in lines[1:]:
+        match = re.fullmatch(r"[ \t]+(base_url|access_token):[ \t]*(.*)", line)
+        if not match:
+            raise RuntimeError(error)
+        key, value = match.groups()
+        if key in fields:
+            raise RuntimeError(error)
+        if len(value) >= 2 and value[0] in ("'", '"') and value[0] == value[-1]:
+            value = value[1:-1]
+        if not value or any(char.isspace() or char in ("'", '"') for char in value):
+            raise RuntimeError(error)
+        fields[key] = value
+    if fields.keys() != {"base_url", "access_token"}:
+        raise RuntimeError(error)
+    try:
+        origin = canvas_origin(fields["base_url"])
+    except ValueError:
+        raise RuntimeError(error) from None
+    return origin, fields["access_token"]
+
+
+def setup(
+    renew_token: bool,
+    keys_file: Path | None = None,
+    selected_ids: list[str] | None = None,
+    list_courses: bool = False,
+    expected_origin: str = DEFAULT_CANVAS_ORIGIN,
+) -> None:
     config = load_configuration() if CONFIG_FILE.exists() else None
-    if config:
+    noninteractive = keys_file is not None or selected_ids is not None or list_courses
+    if keys_file is not None:
+        base_url, token = read_keys_file(keys_file)
+        if base_url != canvas_origin(expected_origin):
+            raise RuntimeError("Canvas-adressen i filen matchar inte den valda Canvas-adressen.")
+        if config and base_url != config["base_url"]:
+            raise RuntimeError("Canvas-adressen skiljer sig från den lokala installationens adress.")
+    elif config and not renew_token:
         base_url = config["base_url"]
-    else:
-        default = "https://hv.instructure.com"
-        base_url = canvas_origin(input(f"Canvas startsida [{default}]: ").strip() or default)
-    if config and not renew_token:
         token = config["access_token"]
     else:
+        if noninteractive:
+            raise RuntimeError("Ingen sparad Canvas-installation. Ange en lokal keys.yaml-fil först.")
+        if config:
+            base_url = config["base_url"]
+        else:
+            base_url = canvas_origin(
+                input(f"Canvas startsida [{DEFAULT_CANVAS_ORIGIN}]: ").strip() or DEFAULT_CANVAS_ORIGIN
+            )
         with warnings.catch_warnings():
             warnings.simplefilter("error", getpass.GetPassWarning)
             try:
@@ -1784,17 +1838,28 @@ def setup(renew_token: bool) -> None:
     if not available:
         raise RuntimeError("Canvas hittade inga aktiva studentkurser på det här kontot.")
 
-    print("Välj bland dina aktiva kurser:")
-    for course_id, course in available.items():
-        print(f"  {course_id}: {course['name']} ({course['code']})")
     previous = [course["id"] for course in config["courses"] if course["id"] in available] if config else []
-    default_choice = f" [{', '.join(previous)}]" if previous else ""
-    while True:
-        choice = input(f"Ange kurs-ID med mellanslag mellan flera{default_choice}: ").replace(",", " ").split()
-        selected = list(dict.fromkeys(choice or previous))
-        if selected and all(course_id in available for course_id in selected):
-            break
-        print("Ange minst ett av kurs-ID-numren i listan.")
+    if noninteractive:
+        if list_courses or selected_ids is None:
+            print(json.dumps({"courses": [
+                {"id": course["id"], "name": course["name"], "code": course["code"]}
+                for course in available.values()
+            ], "selected_ids": previous}, ensure_ascii=False))
+            return
+        selected = list(dict.fromkeys(selected_ids))
+        if not selected or any(course_id not in available for course_id in selected):
+            raise RuntimeError("Kursvalet innehåller en kurs som inte finns bland studentens aktiva kurser.")
+    else:
+        print("Välj bland dina aktiva kurser:")
+        for course_id, course in available.items():
+            print(f"  {course_id}: {course['name']} ({course['code']})")
+        default_choice = f" [{', '.join(previous)}]" if previous else ""
+        while True:
+            choice = input(f"Ange kurs-ID med mellanslag mellan flera{default_choice}: ").replace(",", " ").split()
+            selected = list(dict.fromkeys(choice or previous))
+            if selected and all(course_id in available for course_id in selected):
+                break
+            print("Ange minst ett av kurs-ID-numren i listan.")
 
     courses = [available[course_id] for course_id in selected]
     codes = [course["code"].casefold() for course in courses]
@@ -1813,8 +1878,13 @@ def main() -> None:
         description="Läs kursinnehåll, kommunikation och studieresultat från Canvas"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
-    setup_parser = subparsers.add_parser("setup", help="Anslut ditt konto och välj kurser i terminalen")
+    setup_parser = subparsers.add_parser("setup", help="Anslut ditt konto och välj kurser")
     setup_parser.add_argument("--renew-token", action="store_true", help="Ange en ny token för samma konto")
+    setup_parser.add_argument("--keys-file", type=Path, help="Importera från en lokal keys.yaml")
+    setup_parser.add_argument("--canvas-url", default=DEFAULT_CANVAS_ORIGIN, help="Bekräftad Canvas-adress för filimport")
+    course_action = setup_parser.add_mutually_exclusive_group()
+    course_action.add_argument("--list-courses", action="store_true", help="Lista aktiva kurser utan att spara")
+    course_action.add_argument("--course-id", action="append", help="Spara kursval; upprepa för flera kurser")
     sync_parser = subparsers.add_parser("sync", help="Hämta och spara aktuell Canvas-data")
     sync_parser.add_argument("--days", type=int, default=120, help="Dagar framåt för Planner")
     sync_parser.add_argument("--inbox", action="store_true", help="Hämta även hela Canvas-inkorgen")
@@ -1822,8 +1892,10 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.command == "setup":
+        if args.renew_token and (args.keys_file or args.list_courses or args.course_id):
+            parser.error("Importera en ny token med --keys-file eller använd --renew-token interaktivt.")
         with exclusive_sync_lock():
-            setup(args.renew_token)
+            setup(args.renew_token, args.keys_file, args.course_id, args.list_courses, args.canvas_url)
         return
     if args.command == "sync":
         if args.days < 1:

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anslut Canvas</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 100%/1.5 system-ui, sans-serif;
+      color: #172b26;
+      background: #eaf1ec;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      margin: 0;
+      padding: clamp(1rem, 5vw, 3rem);
+    }
+
+    main {
+      width: min(100%, 42rem);
+      padding: clamp(1.5rem, 5vw, 3.5rem);
+      background: #fff;
+      border: 1px solid #c8d8ce;
+      border-radius: 1rem;
+    }
+
+    h1 {
+      margin: 0 0 .75rem;
+      font-size: clamp(2.35rem, 7vw, 3.6rem);
+      font-weight: 720;
+      line-height: 1.06;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+
+    p { margin: 0; color: #34574b; }
+    .intro { font-size: 1.125rem; }
+
+    form {
+      display: grid;
+      gap: .625rem;
+      margin-top: 2rem;
+    }
+
+    label { font-size: 1.125rem; font-weight: 650; }
+
+    input, button {
+      width: 100%;
+      min-height: 3.75rem;
+      padding: .8rem 1rem;
+      border-radius: .625rem;
+      font: inherit;
+      font-size: 1.125rem;
+    }
+
+    input {
+      border: 1px solid #778f83;
+      color: inherit;
+      background: #fff;
+      caret-color: #14533e;
+    }
+
+    button {
+      margin-top: .5rem;
+      border: 1px solid transparent;
+      color: #fff;
+      background: #14533e;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:hover { background: #0e402f; }
+    button:active { background: #0a3426; }
+
+    :focus-visible {
+      outline: 3px solid #208064;
+      outline-offset: 3px;
+    }
+
+    ::selection { color: #13382b; background: #c9e8d7; }
+    .note { margin-top: .375rem; }
+    .feedback { color: #972e29; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- canvas-content-start -->
+    <h1>Anslut Canvas</h1>
+    <p class="intro">Klistra in din godkända åtkomsttoken.</p>
+    <form method="post" autocomplete="off">
+      <label for="token">Canvas-token</label>
+      <input id="token" name="token" type="password" maxlength="2000"
+             autocomplete="off" spellcheck="false" aria-describedby="local-note" required>
+      <!-- canvas-feedback -->
+      <button type="submit">Fortsätt</button>
+      <p class="note" id="local-note">Token sparas på den här datorn.</p>
+    </form>
+    <!-- canvas-content-end -->
+  </main>
+</body>
+</html>

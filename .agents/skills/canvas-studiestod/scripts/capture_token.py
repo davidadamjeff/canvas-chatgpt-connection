@@ -2,6 +2,9 @@
 """Accept one Canvas token from a local browser form."""
 
 import argparse
+import base64
+import hashlib
+import html
 import json
 import re
 import secrets
@@ -14,9 +17,17 @@ from urllib.parse import parse_qs
 from sync_canvas import DEFAULT_CANVAS_ORIGIN, PROJECT_ROOT, canvas_origin, write_text_atomic
 
 
+FORM_FILE = Path(__file__).resolve().parents[1] / "assets" / "token-form.html"
+
+
 def capture_token() -> str:
     token = ""
     form_path = "/" + secrets.token_urlsafe(24)
+    template = FORM_FILE.read_text(encoding="utf-8")
+    styles = template.split("<style>", 1)[1].split("</style>", 1)[0]
+    style_hash = base64.b64encode(hashlib.sha256(styles.encode()).digest()).decode()
+    before_content = template.split("<!-- canvas-content-start -->", 1)[0]
+    after_content = template.split("<!-- canvas-content-end -->", 1)[1]
 
     class TokenForm(BaseHTTPRequestHandler):
         timeout = 5
@@ -24,53 +35,60 @@ def capture_token() -> str:
         def log_message(self, format: str, *args: object) -> None:
             pass
 
-        def reply(self, status: int, body: str) -> None:
-            content = ('<!doctype html><html lang="sv"><meta charset="utf-8">'
-                       '<meta name="viewport" content="width=device-width, initial-scale=1">'
-                       '<title>Anslut Canvas</title>' + body).encode("utf-8")
+        def reply(self, status: int, page: str) -> None:
+            content = page.encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(content)))
             self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Security-Policy", "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header(
+                "Content-Security-Policy",
+                f"default-src 'none'; style-src 'sha256-{style_hash}'; "
+                "form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+            )
             self.end_headers()
             self.wfile.write(content)
 
         def allowed(self) -> bool:
             return self.path == form_path and self.headers.get("Host") == host
 
+        def message(self, status: int, heading: str, message: str) -> None:
+            page = (
+                f"{before_content}<h1>{html.escape(heading)}</h1>"
+                f'<p class="intro">{html.escape(message)}</p>{after_content}'
+            )
+            self.reply(status, page)
+
+        def field_error(self, message: str) -> None:
+            page = template.replace(
+                "<!-- canvas-feedback -->",
+                f'<p class="feedback" role="alert">{html.escape(message)}</p>',
+            )
+            self.reply(400, page)
+
         def do_GET(self) -> None:
             if not self.allowed():
-                self.reply(404, "<p>Formuläret hittades inte.</p>")
+                self.message(404, "Formuläret hittades inte", "Öppna länken från Codex igen.")
                 return
-            self.reply(
-                200,
-                '<main><h1>Anslut Canvas</h1>'
-                '<p>Klistra in din godkända Canvas-token. Codex tar sedan hand om anslutningen.</p>'
-                '<form method="post" autocomplete="off">'
-                '<label for="token">Canvas-token</label> '
-                '<input type="password" id="token" name="token" required maxlength="2000" '
-                'autocomplete="off" spellcheck="false"> '
-                '<button type="submit">Fortsätt</button></form></main>',
-            )
+            self.reply(200, template)
 
         def do_POST(self) -> None:
             nonlocal token
             if not self.allowed() or self.headers.get("Origin") != f"http://{host}":
-                self.reply(403, "<p>Använd formuläret på den lokala adressen.</p>")
+                self.message(403, "Formuläret kunde inte skickas", "Öppna den lokala länken från Codex igen.")
                 return
             size = self.headers.get("Content-Length", "")
             if not size.isdecimal() or not 1 <= int(size) <= 8192:
-                self.reply(400, "<p>Inmatningen kunde inte läsas. Gå tillbaka och försök igen.</p>")
+                self.field_error("Inmatningen kunde inte läsas. Klistra in token igen.")
                 return
             body = self.rfile.read(int(size)).decode("utf-8", errors="replace")
             values = parse_qs(body).get("token", [])
             value = values[0].strip() if len(values) == 1 else ""
             if not re.fullmatch(r"[A-Za-z0-9._~+/=-]{1,2000}", value):
-                self.reply(400, "<p>Kontrollera token och försök igen.</p>")
+                self.field_error("Kontrollera att hela token är kopierad och försök igen.")
                 return
             token = value
-            self.reply(200, "<h1>Token mottagen</h1><p>Du kan stänga fliken. Codex kontrollerar nu åtkomsten.</p>")
+            self.message(200, "Token mottagen", "Du kan stänga fliken. Codex kontrollerar åtkomsten.")
 
     with HTTPServer(("127.0.0.1", 0), TokenForm) as server:
         host = f"127.0.0.1:{server.server_port}"

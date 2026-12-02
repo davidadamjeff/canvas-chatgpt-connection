@@ -25,7 +25,9 @@ def capture_token() -> str:
     form_path = "/" + secrets.token_urlsafe(24)
     template = FORM_FILE.read_text(encoding="utf-8")
     styles = template.split("<style>", 1)[1].split("</style>", 1)[0]
+    script = template.split("<script>", 1)[1].split("</script>", 1)[0]
     style_hash = base64.b64encode(hashlib.sha256(styles.encode()).digest()).decode()
+    script_hash = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     before_content = template.split("<!-- canvas-content-start -->", 1)[0]
     after_content = template.split("<!-- canvas-content-end -->", 1)[1]
 
@@ -44,6 +46,7 @@ def capture_token() -> str:
             self.send_header(
                 "Content-Security-Policy",
                 f"default-src 'none'; style-src 'sha256-{style_hash}'; "
+                f"script-src 'sha256-{script_hash}'; connect-src 'self'; "
                 "form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
             )
             self.end_headers()

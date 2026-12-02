@@ -14,7 +14,7 @@ Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp
 
 ### Första steget är din godkända Canvas-token
 
-1. Codex ger dig en länk till ett formulär som körs på din dator. Öppna länken, klistra in token i det maskerade fältet och välj **Fortsätt**. Om du redan har en lokal `keys.yaml` kan Codex använda den.
+1. Codex ger dig en länk till ett formulär som körs på din dator. Öppna länken, klistra in token i det maskerade fältet och välj **Fortsätt**. Formuläret stängs när webbläsaren tillåter det och Codex fortsätter i chatten. Om du redan har en lokal `keys.yaml` kan Codex använda den.
 2. Codex verifierar kontot, väljer kurserna du vill följa och gör den första Canvas-kollen. Om kursvalet behöver förtydligas frågar Codex i chatten. Du behöver inte öppna terminalen.
 
 API-synken använder Python 3.10 eller senare och curl. Codex kör skriptet åt dig. Du kan också använda Canvas i webbläsaren om du vill fortsätta utan API-synk.

@@ -50,6 +50,8 @@
       margin-top: 2rem;
     }
 
+    form[hidden] { display: none; }
+
     label { font-size: 1.125rem; font-weight: 650; }
 
     input, button {
@@ -79,6 +81,7 @@
 
     button:hover { background: #0e402f; }
     button:active { background: #0a3426; }
+    button:disabled { opacity: .7; cursor: wait; }
 
     :focus-visible {
       outline: 3px solid #208064;
@@ -88,6 +91,7 @@
     ::selection { color: #13382b; background: #c9e8d7; }
     .note { margin-top: .375rem; }
     .feedback { color: #972e29; font-weight: 600; }
+    #submit-feedback:empty { display: none; }
   </style>
 </head>
 <body>
@@ -100,10 +104,53 @@
       <input id="token" name="token" type="password" maxlength="2000"
              autocomplete="off" spellcheck="false" aria-describedby="local-note" required>
       <!-- canvas-feedback -->
+      <p class="feedback" id="submit-feedback" role="alert"></p>
       <button type="submit">Fortsätt</button>
       <p class="note" id="local-note">Token sparas på den här datorn.</p>
     </form>
     <!-- canvas-content-end -->
   </main>
+  <script>
+    const form = document.querySelector("form");
+    if (form) {
+      const field = form.querySelector("#token");
+      const button = form.querySelector("button");
+      const feedback = form.querySelector("#submit-feedback");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedback.textContent = "";
+        button.disabled = true;
+        button.textContent = "Skickar…";
+
+        try {
+          const response = await fetch(window.location.href, {
+            method: "POST",
+            body: new URLSearchParams(new FormData(form)),
+            cache: "no-store",
+            redirect: "error",
+          });
+          if (response.status === 400) {
+            feedback.textContent = "Kontrollera att hela token är kopierad och försök igen.";
+            field.focus();
+            return;
+          }
+          if (!response.ok) throw new Error();
+
+          form.reset();
+          form.hidden = true;
+          document.querySelector("h1").textContent = "Token mottagen";
+          document.querySelector(".intro").textContent =
+            "Codex kontrollerar åtkomsten. Du kan stänga fliken.";
+          window.close();
+        } catch {
+          feedback.textContent = "Öppna länken från Codex igen om formuläret har stängts.";
+        } finally {
+          button.disabled = false;
+          button.textContent = "Fortsätt";
+        }
+      });
+    }
+  </script>
 </body>
 </html>

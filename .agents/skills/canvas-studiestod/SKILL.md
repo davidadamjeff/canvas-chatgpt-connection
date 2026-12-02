@@ -34,6 +34,8 @@ Använd `scripts/sync_canvas.py` i den här skillmappen. Hitta sökvägen via de
 
 1. Använd en lokal `keys.yaml` om studenten redan har valt en sådan. Kör annars `scripts/capture_token.py` på datorn i en process som får fortsätta i bakgrunden. Ge studenten den lokala länken som skrivs ut som `form_url`. Låt studenten öppna länken själv, klistra in token i det dolda fältet och klicka **Fortsätt**. Vänta på att processen returnerar `keys_file` och gå vidare utan att be om ett extra chattmeddelande. För ett annat lärosäte, lägg till `--canvas-url` med dess bekräftade Canvas-adress. Läs eller styr inte formulärfliken medan studenten fyller i fältet.
 
+   Formuläret försöker stänga sin flik efter att token har tagits emot. När du har fått `keys_file`, stäng den exakta flik som fortfarande visar `form_url` om den är tillgänglig för Codex och du har kontroll. Lämna andra flikar öppna. Dölj den inbyggda webbläsarpanelen om den endast visades för formuläret och det går att göra där. Fortsätt i chatten även om webbläsaren inte låter dig stänga fliken.
+
 2. Kör `setup --keys-file "<absolut sökväg till filen>"` för att verifiera kontot och lista aktiva kurser. För ett annat lärosäte, lägg till `--canvas-url` med dess bekräftade Canvas-adress. Välj kurser som studenten bett om eller entydigt kan kopplas till deras program. Fråga i chatten bara om kursvalet är oklart.
 3. Kör samma kommando med `--course-id` en gång per vald kurs. Skriptet sparar verifierad åtkomst och kursval i `installation.json`. Ta bort den tillfälliga kopian om den skapades av formuläret när den inte längre behövs. Behåll studentens egna filer. Kör sedan första `sync`, spara översikten och sammanfatta den i chatten.
 

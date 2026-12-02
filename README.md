@@ -12,6 +12,13 @@ Om Codex ber dig öppna en ny chatt efter installationen, skriv `$canvas-studies
 
 Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp mig att ansluta Canvas”. Skillen finns redan i projektet.
 
+### Första steget är din godkända Canvas-token
+
+1. Codex ger dig ett kommando att köra i din egen terminal. Klistra in den token du redan fått när terminalen ber om den. Inmatningen är dold. Klistra aldrig in token i chatten.
+2. Välj dina kurser i terminalen. När Canvas har verifierat ditt konto sparar skriptet token lokalt i `~/Canvas-studiestod/installation.json`. Codex kan sedan använda API-synken utan att fråga efter token igen så länge den är giltig.
+
+API-synken använder Python 3.10 eller senare och curl. Du kan också använda Canvas i webbläsaren om du vill fortsätta utan API-synk.
+
 ## Om du börjar i vanliga ChatGPT
 
 Med **Chat** kan du få hjälp att tolka en uppgift eller sammanfatta material du delar. För att öppna Canvas, läsa nya kursbesked och spara en översikt på datorn, välj **Work** i ChatGPT-appen på datorn och öppna en ny Work-chatt. Om appen frågar väljer du **Lokal** för åtkomst till studiemappen. [OpenAI om Chat, Work och Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex).
@@ -26,12 +33,6 @@ Med **Chat** kan du få hjälp att tolka en uppgift eller sammanfatta material d
 Webbläsaren behåller din inloggning tills Canvas ber om en ny. Codex kan använda den aktiva inloggningen för frågor som ”Vad är nytt i mina kurser och vilka deadlines har jag de närmaste sju dagarna?” Du behöver ingen API-token eller Python för webbläsarläget. Om du redan är inloggad i en annan ansluten webbläsare kan du välja Canvas-fliken med `@`. [OpenAI om webbläsaren](https://learn.chatgpt.com/docs/browser).
 
 För magisterprogrammet i ledarskap känner skillen igen kurskoderna och vet var den ska leta efter bland annat kurs-PM, basgruppsuppgifter och seminarier. Varje students Canvas-konto och kursomgång avgör vilka besked som gäller.
-
-## Alternativ med API-token
-
-Om lärosätet har gett dig API-åtkomst genom en godkänd integration för det här verktyget kan du använda lokal synk. Använd webbläsaren i övriga fall. [Canvas om godkänd integration via OAuth](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth).
-
-Du behöver Python 3.10 eller senare och curl. Codex ger dig kommandot för att installera din utfärdade token i den lokala terminalen med dold inmatning. Välj sedan dina kurser och säg till Codex när det är klart.
 
 ## Dina uppgifter
 

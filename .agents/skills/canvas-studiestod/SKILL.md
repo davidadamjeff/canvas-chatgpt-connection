@@ -11,7 +11,7 @@ Om studenten börjar i vanliga Chat-läget, föreslå att de öppnar en Work-cha
 
 När användaren just har bett Codex hämta skillen, läs den installerade filen direkt. Du kan börja guida samma tur även om skillen inte syns i väljaren ännu. Ge ett steg åt gången och anpassa nästa steg efter vad användaren redan gjort.
 
-Använd Codex inbyggda webbläsare som standard. Använd API-synken när studenten vill använda en API-installation eller åtkomsttoken utfärdad för det här verktyget genom lärosätets godkända integration.
+Vid första installationen, utgå från att studenten redan har en godkänd Canvas-token för verktyget. Säg att det första steget är att klistra in den i sin lokala terminal och gå direkt till [API-installationen](#ställ-in-lokal-api-synk). Be inte studenten skapa en token som en del av installationen. Vid senare kontroller, använd den sparade API-installationen om den finns. Följ webbläsarflödet när studenten väljer det eller behöver fortsätta utan en fungerande API-token.
 
 För Magisterprogram i ledarskap på HV, läs [programguiden](references/hv-saled.md). Utgå från inloggningen och kursrummen på studentens eget konto.
 
@@ -32,10 +32,8 @@ Om kursen saknas i Översikt, kontrollera **Kurser → Alla kurser**. Om ett rum
 
 Använd `scripts/sync_canvas.py` i den här skillmappen. Den fungerar både installerad som personlig skill och i ett klonat projekt. Hitta den faktiska sökvägen via denna `SKILL.md`. Kör med Python 3.10+ och curl på användarens dator. Använd exempelvis `python3` på macOS/Linux eller `py -3` på Windows. Läs aldrig innehållet i `~/Canvas-studiestod/installation.json` i Codex. Filen innehåller användarens Canvas-token.
 
-1. Kontrollera lokal Python-version och curl (på Windows `curl.exe --version`). Hjälp användaren få tag i saknade verktyg. Använd Codex på datorn så att terminalen, skriptet och den lokala konfigurationen finns på samma dator.
-2. Bekräfta att studenten har en API-token från en godkänd integration för just det här verktyget. Om det saknas, använd Canvas i webbläsaren. Hänvisa vid behov till lärosätets Canvas-support för att få en integration registrerad. [Canvas om OAuth för externa verktyg](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth).
-3. Ge användaren ett komplett kommando att kopiera till sin egen terminal, med den faktiska absoluta sökvägen till skriptet inom citattecken och argumentet `setup`. Låt användaren själv köra detta interaktiva kommando. Ange Canvas startsida; Högskolan Västs adress är förvald. När den dolda tokenfrågan visas i terminalen klistrar användaren in token där. Be aldrig om token i chatten, som kommandoargument eller via Codex verktygsinmatning.
-4. Förklara att Canvas listar användarens aktiva studentkurser. Användaren väljer nummer med mellanslag mellan flera och säger till när terminalen visar ”Canvas är anslutet”. Efter det kör du första `sync` och ger en kort Canvas-koll med källänkar.
+1. Visa studenten det kompletta kommandot för att köra `setup` i sin egen terminal. Använd den faktiska absoluta sökvägen till skriptet inom citattecken och kontrollera att lokal Python och curl finns. Be studenten köra kommandot själv. Högskolan Västs Canvas-adress är förvald. När den dolda tokenfrågan visas klistrar studenten in sin godkända token i terminalen. Be aldrig om token i chatten, som kommandoargument eller via Codex verktygsinmatning.
+2. Canvas listar studentens aktiva kurser efter att den kontrollerat token. Studenten väljer kursnummer och säger till när terminalen visar ”Canvas är anslutet”. Skriptet har då sparat token lokalt i `installation.json`. Kör första `sync` och ge en kort Canvas-koll med källänkar.
 
 För att ändra kursvalet guidar du till samma `setup` igen. Vid 401, be användaren kontrollera att den godkända integrationens token för rätt konto och domän fortfarande är giltig. Visa kommandot med `setup --renew-token` när en ny token har utfärdats för samma konto.
 

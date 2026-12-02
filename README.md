@@ -15,7 +15,7 @@ Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp
 ## Högskolan Väst i webbläsaren
 
 1. Be Codex kolla Canvas. Skillen öppnar [HV Canvas](https://hv.instructure.com/) i Codex inbyggda webbläsare.
-2. När Codex lämnar över, logga in med ditt HV-konto och ge tillbaka kontrollen. Nästa gång fortsätter Codex i samma webbläsare.
+2. När Codex lämnar över, logga in med ditt HV-konto och välj **Ge tillbaka kontrollen**. Du behöver inte skriva i chatten. Codex stänger inloggningsfliken den öppnade och hämtar kursinformationen i bakgrunden.
 
 Webbläsaren behåller din inloggning tills Canvas ber om en ny. Codex kan använda den aktiva inloggningen för frågor som ”Vad är nytt i mina kurser och vilka deadlines har jag de närmaste sju dagarna?” Du behöver ingen API-token eller Python för webbläsarläget. Om du redan är inloggad i en annan ansluten webbläsare kan du välja Canvas-fliken med `@`. [OpenAI om webbläsaren](https://learn.chatgpt.com/docs/browser).
 

@@ -19,6 +19,8 @@ Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp
 
 API-synken använder Python 3.10 eller senare och curl. Codex kör skriptet åt dig. Du kan också använda Canvas i webbläsaren om du vill fortsätta utan API-synk.
 
+Vid första hämtningen kan appen be om åtkomst till din studiemapp för att spara anslutningen och kursinformationen. Den kan också be om åtkomst till din Canvas-adress för att läsa kurserna. Codex förklarar vad den behöver tillgång till.
+
 ## Om du börjar i vanliga ChatGPT
 
 Med **Chat** kan du få hjälp att tolka en uppgift eller sammanfatta material du delar. För att öppna Canvas, läsa nya kursbesked och spara en översikt på datorn, välj **Work** i ChatGPT-appen på datorn och öppna en ny Work-chatt. Om appen frågar väljer du **Lokal** för åtkomst till studiemappen. [OpenAI om Chat, Work och Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex).

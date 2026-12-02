@@ -15,6 +15,8 @@ Vid första anslutningen, utgå från att studenten redan har en godkänd Canvas
 
 För Magisterprogram i ledarskap på HV, läs [programguiden](references/hv-saled.md). Utgå från inloggningen och kursrummen på studentens eget konto.
 
+Inför första hämtningen, berätta kort att appen kan be om åtkomst till `~/Canvas-studiestod/` för att spara kursinformation och den lokala anslutningen, och om att få ansluta till studentens Canvas-adress för att läsa kurserna. I webbläsarläget kan appen i stället visa en fråga om att få öppna Canvas i webbläsaren. Om en ny behörighetsfråga visas, förklara vad just den behövs till och be om åtkomst till den angivna mappen, filen eller webbplatsen. Återanvänd åtkomst som redan finns.
+
 Skapa eller återanvänd den privata mappen `~/Canvas-studiestod/` enligt [lokal studiemapp](references/lokal-studiemapp.md). Om Codex saknar skrivåtkomst, be studenten öppna mappen som projekt i Codex eller välja en lokal mapp som Codex får skriva i.
 
 ## Kolla Canvas i webbläsaren

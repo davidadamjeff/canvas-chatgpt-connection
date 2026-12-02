@@ -14,7 +14,7 @@ Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp
 
 ### Första steget är din godkända Canvas-token
 
-1. Codex ger dig ett kommando att köra i din egen terminal. Klistra in den token du redan fått när terminalen ber om den. Inmatningen är dold. Klistra aldrig in token i chatten.
+1. Codex ger dig ett kommando att köra i din egen terminal. Klistra in den token du redan fått när terminalen ber om den. Inmatningen är dold.
 2. Välj dina kurser i terminalen. När Canvas har verifierat ditt konto sparar skriptet token lokalt i `~/Canvas-studiestod/installation.json`. Codex kan sedan använda API-synken utan att fråga efter token igen så länge den är giltig.
 
 API-synken använder Python 3.10 eller senare och curl. Du kan också använda Canvas i webbläsaren om du vill fortsätta utan API-synk.

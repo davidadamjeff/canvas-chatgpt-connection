@@ -14,10 +14,10 @@ Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp
 
 ## Högskolan Väst i webbläsaren
 
-1. Be Codex öppna [HV Canvas](https://hv.instructure.com/) i den inbyggda webbläsaren. Logga själv in när Codex lämnar över webbläsaren.
-2. Ge tillbaka kontrollen när du är inne i Canvas. Be till exempel ”Vad är nytt i mina kurser och vilka deadlines har jag de närmaste sju dagarna?”
+1. Öppna [HV Canvas](https://hv.instructure.com/) i din vanliga webbläsare och logga in. Välj din Canvas-flik med `@` i Codex och be om en Canvas-koll. ChatGPT:s webbläsartillägg stöder Chrome, Edge, Brave, Opera och Vivaldi där funktionen är tillgänglig. [Anslut din webbläsare](https://learn.chatgpt.com/docs/chrome-extension).
+2. Du kan också välja `@Browser` för den inbyggda webbläsaren. När Codex lämnar över, logga in i den och ge sedan tillbaka kontrollen.
 
-Det här sättet fungerar med din vanliga Canvas-inloggning och kräver ingen API-token eller Python. Tillgången till webbläsarstyrning beror på din app och dina inställningar. [OpenAI om webbläsaren](https://learn.chatgpt.com/docs/browser).
+Webbläsaren behåller din inloggning tills Canvas ber om en ny. Codex kan använda den aktiva inloggningen för frågor som ”Vad är nytt i mina kurser och vilka deadlines har jag de närmaste sju dagarna?” Du behöver ingen API-token eller Python för webbläsarläget. [OpenAI om webbläsaren](https://learn.chatgpt.com/docs/browser).
 
 För magisterprogrammet i ledarskap känner skillen igen kurskoderna och vet var den ska leta efter bland annat kurs-PM, basgruppsuppgifter och seminarier. Varje students Canvas-konto och kursomgång avgör vilka besked som gäller.
 

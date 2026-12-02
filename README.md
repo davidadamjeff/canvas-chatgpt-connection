@@ -4,13 +4,19 @@ Skillen hjälper dig som studerar på Högskolan Väst att hålla koll på nya a
 
 ## Kom igång
 
-Öppna Codex-läget i ChatGPT-appen på datorn. Klistra in det här i Codex:
+> Lägg till skillen `canvas-chatgpt-connection` från github.com/davidadamjeff.
 
-> Hämta och installera skillen från https://github.com/davidadamjeff/canvas-chatgpt-connection/tree/main/.agents/skills/canvas-chatgpt-connection. Läs dess SKILL.md och guida mig steg för steg tills jag kan göra min första Canvas-koll.
+Det här är rätt repo för den uppmaningen. [Skillen och alla filer den behöver](https://github.com/davidadamjeff/canvas-chatgpt-connection/tree/main/.agents/skills/canvas-chatgpt-connection) finns här på GitHub.
 
-Om Codex ber dig öppna en ny chatt efter installationen, skriv `$canvas-chatgpt-connection Hjälp mig att komma igång med Canvas` där. Lokal Codex ingår även med ett gratis ChatGPT-konto, med planens användningsgränser. [OpenAI om Codex på olika planer](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan).
+Om du börjar i vanliga **Chat**, byt till **Work** i ChatGPT-appen på datorn och öppna en Work-chatt. Välj **Lokal** om appen visar det valet. I Work kan du skriva:
 
-Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp mig att ansluta Canvas”. Skillen finns redan i projektet.
+> Hämta https://github.com/davidadamjeff/canvas-chatgpt-connection lokalt, läs skillens SKILL.md och hjälp mig att göra min första Canvas-koll.
+
+Work kan använda lokala filer och verktyg när de är tillgängliga. Om Work saknar den lokala åtkomst som behövs, eller om du vill installera skillen med den verifierade installationsvägen, byt till **Codex** och skriv:
+
+> Installera skillen från https://github.com/davidadamjeff/canvas-chatgpt-connection/tree/main/.agents/skills/canvas-chatgpt-connection och hjälp mig att göra min första Canvas-koll.
+
+Efter installation i Codex kan du använda `$canvas-chatgpt-connection`. [OpenAI om Chat, Work och Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex).
 
 ### Första steget är din godkända Canvas-token
 
@@ -21,9 +27,9 @@ API-synken använder Python 3.10 eller senare och curl. Codex kör skriptet åt 
 
 Vid första hämtningen kan appen be om åtkomst till din studiemapp för att spara anslutningen och kursinformationen. Den kan också be om åtkomst till din Canvas-adress för att läsa kurserna. Codex förklarar vad den behöver tillgång till.
 
-## Om du börjar i vanliga ChatGPT
+## Om du bara vill kolla Canvas i webbläsaren
 
-Med **Chat** kan du få hjälp att tolka en uppgift eller sammanfatta material du delar. För att öppna Canvas, läsa nya kursbesked och spara en översikt på datorn, välj **Work** i ChatGPT-appen på datorn och öppna en ny Work-chatt. Om appen frågar väljer du **Lokal** för åtkomst till studiemappen. [OpenAI om Chat, Work och Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex).
+Du kan göra en Canvas-koll direkt i **Work** med den inbyggda webbläsaren.
 
 > Öppna https://hv.instructure.com/ med @Browser och låt mig logga in själv. Kolla nya kursbesked och deadlines den närmaste veckan. Länka till Canvas-källorna och spara översikten i min lokala mapp Canvas-studiestod.
 

@@ -9,9 +9,9 @@ description: Anslut studentens Canvas LMS-konto, spara kursinformation lokalt oc
 
 Börja med att berätta för studenten vad skillen gör innan du ber om åtkomst. Exempel: ”Jag hjälper dig att hålla koll på Canvas på Högskolan Väst. Jag kan visa nya anslag, deadlines och återkoppling, hitta kurs-PM och seminarieinstruktioner och spara en kursöversikt på din dator. Jag ändrar inget i Canvas.”
 
-Om studenten börjar i vanliga Chat-läget, föreslå att de öppnar en Work-chatt i ChatGPT-appen på datorn. Ge dem en kort text att ta med, med Canvas-adressen, vad de vill kontrollera och eventuell lokal studiemapp. Om Work visar **Lokal/Moln**, välj **Lokal** när arbetsflödet behöver datorns filer. Fortsätt med inloggningen först där webbläsarstyrning är tillgänglig. Om studenten vill stanna i Chat, erbjud hjälp att sammanfatta material de själva delar.
+Om studenten börjar i vanliga Chat-läget, föreslå en Work-chatt i ChatGPT-appen på datorn. Ge dem den fullständiga repolänken `https://github.com/davidadamjeff/canvas-chatgpt-connection` och en kort text att ta med. Om Work visar **Lokal/Moln**, välj **Lokal** när arbetsflödet behöver datorns filer. I Work med lokal åtkomst kan du läsa instruktionerna från repot och köra de lokala skripten när verktygen finns. Om det saknas lokal körning eller om studenten vill använda den verifierade vägen för installation, hänvisa till Codex med länken till skillmappen i README.
 
-När användaren just har bett Codex hämta skillen, läs den installerade filen direkt. Du kan börja guida samma tur även om skillen inte syns i väljaren ännu. Ge ett steg åt gången och anpassa nästa steg efter vad användaren redan gjort.
+När användaren just har bett att få hämta skillen, läs den hämtade filen direkt. Du kan börja guida samma tur även om skillen inte syns i väljaren ännu. Ge ett steg åt gången och anpassa nästa steg efter vad användaren redan gjort.
 
 Vid första anslutningen, utgå från att studenten redan har en godkänd Canvas-token för verktyget. Följ [API-anslutningen](#ställ-in-lokal-api-synk) och kör stegen åt studenten. Vid senare kontroller, använd den sparade anslutningen om den finns. Följ webbläsarflödet när studenten väljer det eller behöver fortsätta utan en fungerande API-token.
 

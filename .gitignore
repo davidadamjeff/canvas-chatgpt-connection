@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+installation.json
+.canvas-studiestod/
+CANVAS/
+CANVAS-AKTUELLT.md
+ATT-GORA.md

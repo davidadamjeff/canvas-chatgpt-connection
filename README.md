@@ -19,16 +19,18 @@ Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp
 
 Det här sättet fungerar med din vanliga Canvas-inloggning och kräver ingen API-token eller Python. Tillgången till webbläsarstyrning beror på din app och dina inställningar. [OpenAI om webbläsaren](https://learn.chatgpt.com/docs/browser).
 
+För magisterprogrammet i ledarskap känner skillen igen kurskoderna och vet var den ska leta efter bland annat kurs-PM, basgruppsuppgifter och seminarier. Varje students Canvas-konto och kursomgång avgör vilka besked som gäller.
+
 ## Alternativ med API-token
 
-Om ditt lärosäte tillåter en API-token för detta kan du använda lokal synk och jämföra vad som ändrats mellan körningarna. Du behöver Python 3.10 eller senare och curl. Codex hjälper dig att kontrollera det.
+Om lärosätet har gett dig API-åtkomst genom en godkänd integration för det här verktyget kan du använda lokal synk. Använd webbläsaren i övriga fall. [Canvas om godkänd integration via OAuth](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth).
 
-1. Logga in i Canvas. Öppna **Konto → Inställningar → Godkända integrationer → + Ny åtkomsttoken**. Menynamnen kan variera. Skapa en token med ett utgångsdatum som passar dig. Om knappen saknas kan ditt lärosäte ha begränsat åtkomsten. [Canvas guide om åtkomsttoken](https://community.instructure.com/en/kb/articles/662901-unknown).
-2. Kör kommandot som Codex ger dig i din egen terminal. Klistra in token först när terminalen ber om det med dold inmatning. Håll token utanför chatten.
-3. Välj dina kurser i terminalen och säg till Codex när det är klart. Prova sedan ”Vad är nytt i Canvas och vilka deadlines har jag de närmaste sju dagarna?”
+Du behöver Python 3.10 eller senare och curl. Codex ger dig kommandot för att installera din utfärdade token i den lokala terminalen med dold inmatning. Välj sedan dina kurser och säg till Codex när det är klart.
 
 ## Dina uppgifter
 
-API-skriptet sparar kursdata och token i `.canvas-studiestod` i din hemkatalog. Canvas-innehåll som Codex läser för att svara kan behandlas av ChatGPT i båda lägena. Låt tokenfilen `installation.json` ligga kvar på datorn. Inkorgen hämtas separat när du uttryckligen ber om den. Canvas är källan för officiella besked.
+Skillen skapar `.canvas-studiestod` i din hemkatalog för kursinformation och länkar. Codex frågar efter åtkomst om en kursfil saknas eller om appen behöver skrivåtkomst till mappen. Relevanta kursfiler kan laddas ner när du behöver dem. Du kan också be om en lokal att-göra-lista.
+
+Canvas-innehåll som Codex läser för att svara kan behandlas av ChatGPT i båda lägena. Om du använder API-synk lagras även tokenfilen `installation.json` lokalt. Inkorgen hämtas separat när du uttryckligen ber om den. Canvas är källan för officiella besked.
 
 För att byta kurser kör du setup igen. För en utgången token kör du `setup --renew-token` och använder en ny token för samma Canvas-konto.

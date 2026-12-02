@@ -9,7 +9,7 @@ description: Anslut studentens Canvas LMS-konto, spara kursinformation lokalt oc
 
 När användaren just har bett Codex hämta skillen, läs den installerade filen direkt. Du kan börja guida samma tur även om skillen inte syns i väljaren ännu. Ge ett steg åt gången och anpassa nästa steg efter vad användaren redan gjort.
 
-Använd webbläsaren som förstahandsval. Använd API-synken när studenten har en API-installation eller åtkomsttoken utfärdad för det här verktyget genom lärosätets godkända integration.
+Använd Codex inbyggda webbläsare som standard. Använd API-synken när studenten vill använda en API-installation eller åtkomsttoken utfärdad för det här verktyget genom lärosätets godkända integration.
 
 För Magisterprogram i ledarskap på HV, läs [programguiden](references/hv-saled.md). Utgå från inloggningen och kursrummen på studentens eget konto.
 
@@ -17,12 +17,12 @@ Skapa eller återanvänd den privata mappen `~/Canvas-studiestod/` enligt [lokal
 
 ## Kolla Canvas i webbläsaren
 
-1. Återanvänd studentens webbläsare där det går. Följ en flik eller webbläsare som studenten har valt med `@`. Om ingen valts, leta efter en öppen Canvas-flik bland tillgängliga och anslutna webbläsare. Finns flera möjliga profiler eller konton, be studenten välja flik med `@`. Använd samma webbläsare och profil vid nästa koll om den fortfarande är tillgänglig. Flik-ID:n kan ändras mellan körningar.
-2. Finns ingen flik, öppna [HV Canvas](https://hv.instructure.com/) i den valda webbläsaren eller i `@Browser`. För andra lärosäten, använd studentens bekräftade Canvas-adress. När Canvas kräver inloggning, använd webbläsarens funktion för att lämna över kontrollen och låt studenten logga in själv. Återuppta när studenten ger tillbaka kontrollen. Låt webbläsarprofilen behålla inloggningen. Läs, exportera eller spara aldrig cookies, sessionsuppgifter, QR-koder eller lösenord. Du kan spara namnet på studentens föredragna webbläsare och den vanliga Canvas-adressen i den lokala studieprofilen.
+1. Öppna [HV Canvas](https://hv.instructure.com/) i Codex inbyggda webbläsare (`@Browser`). Återanvänd en befintlig Canvas-flik där om den finns. För andra lärosäten, använd studentens bekräftade Canvas-adress. Om studenten uttryckligen har valt en annan webbläsare eller en flik, använd den.
+2. När Canvas kräver inloggning, lämna över kontrollen så att studenten loggar in själv. Återuppta när studenten ger tillbaka kontrollen. Återanvänd webbläsarens inloggning vid senare kontroller så länge Canvas godtar den. Läs, exportera eller spara aldrig cookies, sessionsuppgifter, QR-koder eller lösenord.
 3. Börja med Översikt och Kalender för aktiva kurser och nära deadlines. Öppna Anslag och Uppgifter i de kurser som gäller frågan. Vid fråga om egen återkoppling, öppna kursens Omdömen eller den aktuella inlämningen. Klicka inte på knappar som ändrar inställningar, status eller innehåll. Öppna Inkorgen endast när användaren ber om den och upplys om att öppnade meddelanden där kan markeras som lästa.
 4. Läs relevanta anslag i fulltext och spara kursinformationen som hämtats enligt [lokal studiemapp](references/lokal-studiemapp.md). Sammanfatta vad studenten behöver göra och när. Länka till källorna. Vid första hämtningen betyder en sparad post inte att den nyligen publicerats.
 
-Om studentens redan inloggade webbläsare inte syns, förklara hur den kan anslutas i ChatGPT-appens **Inställningar → Datoranvändning**. Föreslå `@Browser` om studentens webbläsare saknar stöd. Den inbyggda webbläsaren har en egen profil, så studenten loggar in där första gången. [OpenAI om anslutna webbläsare](https://learn.chatgpt.com/docs/chrome-extension).
+Om studenten vill använda en vanlig webbläsare som inte syns, förklara hur den kan anslutas i ChatGPT-appens **Inställningar → Datoranvändning**. [OpenAI om anslutna webbläsare](https://learn.chatgpt.com/docs/chrome-extension).
 
 Om kursen saknas i Översikt, kontrollera **Kurser → Alla kurser**. Om ett rum eller dokument kräver åtkomst, säg vilket och be studenten öppna det själv eller dela det utdrag eller den fil de har tillgång till. Skilj på ännu opublicerat, saknad registrering, inloggningskrav och nekad åtkomst när Canvas ger underlag för det. Om webbläsarstyrning saknas, guida studenten till rätt sida för att själv hämta underlaget. Säg vad som faktiskt kontrollerats.
 

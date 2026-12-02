@@ -13,6 +13,8 @@ Om studenten börjar i vanliga Chat-läget, föreslå en Work-chatt i ChatGPT-ap
 
 När användaren just har bett att få hämta skillen, läs den hämtade filen direkt. Du kan börja guida samma tur även om skillen inte syns i väljaren ännu. Ge ett steg åt gången och anpassa nästa steg efter vad användaren redan gjort.
 
+Om studenten ännu inte har en Canvas-token, hänvisa till instruktionen på https://hv-skill.lovable.app för att hämta en innan ni fortsätter.
+
 Vid första anslutningen, utgå från att studenten redan har en godkänd Canvas-token för verktyget. Följ [API-anslutningen](#ställ-in-lokal-api-synk) och kör stegen åt studenten. Vid senare kontroller, använd den sparade anslutningen om den finns. Följ webbläsarflödet när studenten väljer det eller behöver fortsätta utan en fungerande API-token.
 
 För Magisterprogram i ledarskap på HV, läs [programguiden](references/hv-saled.md). Utgå från inloggningen och kursrummen på studentens eget konto.

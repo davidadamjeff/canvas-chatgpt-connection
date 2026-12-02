@@ -25,7 +25,7 @@ Skapa eller återanvänd den privata mappen `~/Canvas-studiestod/` enligt [lokal
 
 1. Öppna [HV Canvas](https://hv.instructure.com/) i bakgrunden i Codex inbyggda webbläsare (`@Browser`). Återanvänd en befintlig bakgrundsflik där om den finns. För andra lärosäten, använd studentens bekräftade Canvas-adress. Om studenten uttryckligen har valt en annan webbläsare eller en flik, använd den.
 2. När Canvas kräver inloggning, visa fliken och lämna över kontrollen så att studenten loggar in själv. Fortsätt direkt när studenten väljer **Ge tillbaka kontrollen**. Be inte om ett separat chattmeddelande. Verifiera att Canvas visar kursöversikten. Stäng den synliga inloggningsfliken om du öppnade den och fortsätt hämtningen i en bakgrundsflik med samma webbläsarprofil. Lämna studentens egna flikar öppna. Webbläsaren behåller inloggningen så länge Canvas godtar den. Läs, exportera eller spara aldrig cookies, sessionsuppgifter, QR-koder eller lösenord.
-3. Börja med Översikt och Kalender för aktiva kurser och nära deadlines. Öppna Anslag och Uppgifter i de kurser som gäller frågan. Vid fråga om egen återkoppling, öppna kursens Omdömen eller den aktuella inlämningen. Klicka inte på knappar som ändrar inställningar, status eller innehåll. Öppna Inkorgen endast när användaren ber om den och upplys om att öppnade meddelanden där kan markeras som lästa.
+3. Vid första körningen, gå till [före första hämtningen](#före-första-hämtningen) när inloggningen har verifierats. Börja sedan med Översikt och Kalender för aktiva kurser och nära deadlines. Öppna Anslag och Uppgifter i de kurser som gäller frågan. Vid fråga om egen återkoppling, öppna kursens Omdömen eller den aktuella inlämningen. Klicka inte på knappar som ändrar inställningar, status eller innehåll. Öppna Inkorgen endast när användaren ber om den och upplys om att öppnade meddelanden där kan markeras som lästa.
 4. Läs relevanta anslag i fulltext och spara kursinformationen som hämtats enligt [lokal studiemapp](references/lokal-studiemapp.md). När hämtningen är klar, stäng tillfälliga flikar du öppnat och fortsätt i chatten. Sammanfatta vad studenten behöver göra och när. Länka till källorna. Vid första hämtningen betyder en sparad post inte att den nyligen publicerats.
 
 Om studenten vill använda en vanlig webbläsare som inte syns, förklara hur den kan anslutas i ChatGPT-appens **Inställningar → Datoranvändning**. [OpenAI om anslutna webbläsare](https://learn.chatgpt.com/docs/chrome-extension).
@@ -41,9 +41,17 @@ Använd `scripts/sync_canvas.py` i den här skillmappen. Hitta sökvägen via de
    Formuläret försöker stänga sin flik efter att token har tagits emot. När du har fått `keys_file`, stäng den exakta flik som fortfarande visar `form_url` om den är tillgänglig för Codex och du har kontroll. Lämna andra flikar öppna. Dölj den inbyggda webbläsarpanelen om den endast visades för formuläret och det går att göra där. Fortsätt i chatten även om webbläsaren inte låter dig stänga fliken.
 
 2. Kör `setup --keys-file "<absolut sökväg till filen>"` för att verifiera kontot och lista aktiva kurser. För ett annat lärosäte, lägg till `--canvas-url` med dess bekräftade Canvas-adress. Välj kurser som studenten bett om eller entydigt kan kopplas till deras program. Fråga i chatten bara om kursvalet är oklart.
-3. Kör samma kommando med `--course-id` en gång per vald kurs. Skriptet sparar verifierad åtkomst och kursval i `installation.json`. Formulärets backup finns kvar lokalt och ersätts när studenten skickar in en ny token. Kör sedan första `sync`, spara översikten och sammanfatta den i chatten.
+3. Kör samma kommando med `--course-id` en gång per vald kurs. Skriptet sparar verifierad åtkomst och kursval i `installation.json`. Formulärets backup finns kvar lokalt och ersätts när studenten skickar in en ny token. Gå till [före första hämtningen](#före-första-hämtningen) innan du kör första `sync`.
 
 För att ändra kursval med sparad åtkomst, kör `setup --list-courses` och sedan `setup --course-id …`. Vid 401, hjälp studenten att lämna en ny utfärdad token för samma konto via lokalt formulär eller fil.
+
+## Före första hämtningen
+
+När Canvas-anslutningen är verifierad och kurserna är valda, men innan första ordinarie hämtningen, fråga en gång: ”Vill du koppla Google Drive så att jag kan kolla din basgrupps dokument samtidigt som jag gör första Canvas-kollen?” Gör samma avstämning i webbläsarläget efter lyckad inloggning och innan du går igenom kursinnehållet.
+
+Om studenten tackar ja, använd Google Drive-appen om den redan är ansluten. Saknas anslutning, hjälp studenten att ansluta Google Drive med kontot som har åtkomst till gruppmappen. Använd den mapplänk studenten redan gett, annars be om den. Kontrollera mappen via länken och använd bara den mappen för första översikten. Läs innehåll i enskilda dokument om studenten bett om det. Om Drive nekas åtkomst eller studenten avstår, fortsätt med Canvas och säg till om Drive-delen inte gick att kontrollera.
+
+Kör första Canvas-hämtningen och kontrollen av den valda Drive-mappen i samma genomgång. Redovisa Canvas och Drive var för sig med länkar. Spara en användarspecifik mapplänk i `AI-STUDIEPROFIL.md` i den privata studiemappen om studenten vill återanvända den. Lägg aldrig länken i det publika repot.
 
 ## När första Canvas-kollen är klar
 

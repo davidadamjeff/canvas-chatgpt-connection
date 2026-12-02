@@ -1,6 +1,6 @@
 # Canvas-studiestöd för Codex
 
-Logga in på ditt eget studentkonto i Canvas och fråga Codex vad som är nytt, vilka deadlines du har och om det kommit återkoppling. Du får länkar tillbaka till kursen. Skillen är fristående från Högskolan Väst.
+Canvas-studiestöd hjälper dig som studerar på Högskolan Väst att hålla koll på nya anslag, deadlines och återkoppling. Codex kan också hitta kurs-PM och seminarieinstruktioner och spara en kursöversikt med källänkar på din dator. Skillen är fristående från Högskolan Väst.
 
 ## Kom igång
 

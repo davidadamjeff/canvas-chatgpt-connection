@@ -43,8 +43,8 @@
 
     p { margin: 0; color: #34574b; }
     .intro { color: #34574b; font-size: 1.125rem; }
-    .intro ol { margin: 0; padding-inline-start: 1.5em; }
-    .intro li + li { margin-top: .25rem; }
+    .intro ol { margin: .75rem 0 0; padding-inline-start: 1.5em; }
+    a { color: #14533e; text-underline-offset: .15em; }
 
     form {
       display: grid;
@@ -107,9 +107,9 @@
     <!-- canvas-content-start -->
     <h1>Anslut Canvas</h1>
     <div class="intro">
+      <p>För att ChatGPT ska kunna läsa dina kurser i Canvas behöver du en godkänd åtkomsttoken.</p>
       <ol>
-        <li>Kopiera din Canvas-token.</li>
-        <li>Klistra in nedan.</li>
+        <li>Om du saknar en token, <a href="https://www.hv.se/student/webbtjanster-system-och-program/canvas#vill-du-veta-mer" target="_blank" rel="noopener noreferrer">kontakta HV:s Canvas-support</a> för hjälp med godkänd åtkomst.</li>
       </ol>
     </div>
     <form method="post" autocomplete="off">
@@ -120,7 +120,7 @@
       <!-- canvas-feedback -->
       <p class="feedback" id="submit-feedback" role="alert"></p>
       <button type="submit">Fortsätt</button>
-      <p class="note" id="local-note"><em>Ingenting skickas till chatten. Inmatningen hanteras lokalt på din dator.</em></p>
+      <p class="note" id="local-note"><em>Token matas in och sparas lokalt på din dator. Skillen skickar den bara till Canvas när den läser dina kurser.</em></p>
     </form>
     <!-- canvas-content-end -->
   </main>

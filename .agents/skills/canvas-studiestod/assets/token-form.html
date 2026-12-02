@@ -42,7 +42,9 @@
     }
 
     p { margin: 0; color: #34574b; }
-    .intro { font-size: 1.125rem; }
+    .intro { color: #34574b; font-size: 1.125rem; }
+    .intro ol { margin: 0; padding-inline-start: 1.5em; }
+    .intro li + li { margin-top: .25rem; }
 
     form {
       display: grid;
@@ -104,7 +106,12 @@
   <main>
     <!-- canvas-content-start -->
     <h1>Anslut Canvas</h1>
-    <p class="intro">Klistra in din godkända åtkomsttoken.</p>
+    <div class="intro">
+      <ol>
+        <li>Kopiera din Canvas-token.</li>
+        <li>Klistra in nedan.</li>
+      </ol>
+    </div>
     <form method="post" autocomplete="off">
       <label for="token">Canvas-token</label>
       <input id="token" name="token" type="password" maxlength="2000"
@@ -113,7 +120,7 @@
       <!-- canvas-feedback -->
       <p class="feedback" id="submit-feedback" role="alert"></p>
       <button type="submit">Fortsätt</button>
-      <p class="note" id="local-note">Token sparas på den här datorn.</p>
+      <p class="note" id="local-note"><em>Ingenting skickas till chatten. Inmatningen hanteras lokalt på din dator.</em></p>
     </form>
     <!-- canvas-content-end -->
   </main>

@@ -12,6 +12,12 @@ Om Codex ber dig öppna en ny chatt efter installationen, skriv `$canvas-studies
 
 Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp mig att ansluta Canvas”. Skillen finns redan i projektet.
 
+## Om du börjar i vanliga ChatGPT
+
+Med **Chat** kan du få hjälp att tolka en uppgift eller sammanfatta material du delar. För att öppna Canvas, läsa nya kursbesked och spara en översikt på datorn, välj **Work** i ChatGPT-appen på datorn och öppna en ny Work-chatt. Om appen frågar väljer du **Lokal** för åtkomst till studiemappen. [OpenAI om Chat, Work och Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex).
+
+> Öppna https://hv.instructure.com/ med @Browser och låt mig logga in själv. Kolla nya kursbesked och deadlines den närmaste veckan. Länka till Canvas-källorna och spara översikten i min lokala mapp Canvas-studiestod.
+
 ## Högskolan Väst i webbläsaren
 
 1. Be Codex kolla Canvas. Skillen öppnar [HV Canvas](https://hv.instructure.com/) i Codex inbyggda webbläsare.

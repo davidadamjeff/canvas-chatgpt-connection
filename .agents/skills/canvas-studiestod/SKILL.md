@@ -7,6 +7,8 @@ description: Anslut studentens Canvas LMS-konto, spara kursinformation lokalt oc
 
 ## Första gången
 
+Om studenten börjar i vanliga Chat-läget, föreslå att de öppnar en Work-chatt i ChatGPT-appen på datorn. Ge dem en kort text att ta med, med Canvas-adressen, vad de vill kontrollera och eventuell lokal studiemapp. Om Work visar **Lokal/Moln**, välj **Lokal** när arbetsflödet behöver datorns filer. Fortsätt med inloggningen först där webbläsarstyrning är tillgänglig. Om studenten vill stanna i Chat, erbjud hjälp att sammanfatta material de själva delar.
+
 När användaren just har bett Codex hämta skillen, läs den installerade filen direkt. Du kan börja guida samma tur även om skillen inte syns i väljaren ännu. Ge ett steg åt gången och anpassa nästa steg efter vad användaren redan gjort.
 
 Använd Codex inbyggda webbläsare som standard. Använd API-synken när studenten vill använda en API-installation eller åtkomsttoken utfärdad för det här verktyget genom lärosätets godkända integration.

@@ -40,6 +40,6 @@ För magisterprogrammet i ledarskap känner skillen igen kurskoderna och vet var
 
 Skillen skapar en synlig mapp som heter `Canvas-studiestod` direkt i din lokala hemmapp för kursinformation och länkar. Codex frågar efter åtkomst om en kursfil saknas eller om appen behöver skrivåtkomst till mappen. Relevanta kursfiler kan laddas ner när du behöver dem. Du kan också be om en lokal att-göra-lista.
 
-Canvas-innehåll som Codex läser för att svara kan behandlas av ChatGPT i båda lägena. Om du använder API-synk lagras även tokenfilen `installation.json` lokalt. Inkorgen hämtas separat när du uttryckligen ber om den. Canvas är källan för officiella besked.
+Canvas-innehåll som Codex läser för att svara kan behandlas av ChatGPT i båda lägena. Formuläret sparar din senast inskickade token lokalt i `.study-tools/token-backup.yaml` i studiemappen, så att Codex kan fortsätta om anslutningen avbryts. Den verifierade anslutningen sparas i `installation.json`. Inkorgen hämtas separat när du uttryckligen ber om den. Canvas är källan för officiella besked.
 
 Be Codex uppdatera kursvalet om det ändras. Om din token går ut kan du lämna en ny för samma Canvas-konto på samma sätt.

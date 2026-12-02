@@ -3,6 +3,7 @@ __pycache__/
 .DS_Store
 installation.json
 keys.yaml
+token-backup.yaml
 /Canvas-studiestod/
 CANVAS/
 CANVAS-AKTUELLT.md

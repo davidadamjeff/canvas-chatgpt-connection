@@ -8,20 +8,26 @@ import html
 import json
 import re
 import secrets
-import tempfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from time import monotonic
 from urllib.parse import parse_qs
 
-from sync_canvas import DEFAULT_CANVAS_ORIGIN, PROJECT_ROOT, canvas_origin, write_text_atomic
+from sync_canvas import (
+    DEFAULT_CANVAS_ORIGIN,
+    PROJECT_ROOT,
+    canvas_origin,
+    exclusive_sync_lock,
+    write_text_atomic,
+)
 
 
 FORM_FILE = Path(__file__).resolve().parents[1] / "assets" / "token-form.html"
+BACKUP_FILE = PROJECT_ROOT / ".study-tools" / "token-backup.yaml"
 
 
-def capture_token() -> str:
-    token = ""
+def capture_token(origin: str) -> Path:
+    saved = False
     form_path = "/" + secrets.token_urlsafe(24)
     template = FORM_FILE.read_text(encoding="utf-8")
     styles = template.split("<style>", 1)[1].split("</style>", 1)[0]
@@ -76,7 +82,7 @@ def capture_token() -> str:
             self.reply(200, template)
 
         def do_POST(self) -> None:
-            nonlocal token
+            nonlocal saved
             if not self.allowed() or self.headers.get("Origin") != f"http://{host}":
                 self.message(403, "Formuläret kunde inte skickas", "Öppna den lokala länken från Codex igen.")
                 return
@@ -90,7 +96,13 @@ def capture_token() -> str:
             if not re.fullmatch(r"[A-Za-z0-9._~+/=-]{1,2000}", value):
                 self.field_error("Kontrollera att hela token är kopierad och försök igen.")
                 return
-            token = value
+            try:
+                with exclusive_sync_lock():
+                    write_text_atomic(BACKUP_FILE, f"canvas:\n  base_url: {origin}\n  access_token: {value}\n")
+            except (OSError, RuntimeError):
+                self.message(500, "Token kunde inte sparas", "Kontrollera åtkomsten till studiemappen och försök igen.")
+                return
+            saved = True
             self.message(200, "Token mottagen", "Du kan stänga fliken. Codex kontrollerar åtkomsten.")
 
     with HTTPServer(("127.0.0.1", 0), TokenForm) as server:
@@ -98,11 +110,11 @@ def capture_token() -> str:
         print(json.dumps({"form_url": f"http://{host}{form_path}"}), flush=True)
         deadline = monotonic() + 300
         server.timeout = 1
-        while not token and monotonic() < deadline:
+        while not saved and monotonic() < deadline:
             server.handle_request()
-    if not token:
+    if not saved:
         raise RuntimeError("Formuläret stängdes efter fem minuter. Öppna ett nytt formulär för att försöka igen.")
-    return token
+    return BACKUP_FILE
 
 
 def main() -> None:
@@ -110,12 +122,7 @@ def main() -> None:
     parser.add_argument("--canvas-url", default=DEFAULT_CANVAS_ORIGIN)
     args = parser.parse_args()
     origin = canvas_origin(args.canvas_url)
-    token = capture_token()
-
-    PROJECT_ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
-    folder = Path(tempfile.mkdtemp(prefix="canvas-setup-", dir=PROJECT_ROOT))
-    path = folder / "keys.yaml"
-    write_text_atomic(path, f"canvas:\n  base_url: {origin}\n  access_token: {token}\n")
+    path = capture_token(origin)
     print(json.dumps({"keys_file": str(path)}, ensure_ascii=False))
 
 

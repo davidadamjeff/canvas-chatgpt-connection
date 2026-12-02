@@ -149,6 +149,10 @@
             field.focus();
             return;
           }
+          if (response.status === 500) {
+            feedback.textContent = "Token kunde inte sparas. Kontrollera åtkomsten till studiemappen och försök igen.";
+            return;
+          }
           if (!response.ok) throw new Error();
 
           form.reset();

@@ -24,7 +24,7 @@ from typing import Any, Callable
 from urllib.parse import quote, urlencode, urljoin, urlparse
 
 
-PROJECT_ROOT = Path.home() / ".canvas-studiestod"
+PROJECT_ROOT = Path.home() / "Canvas-studiestod"
 CONFIG_FILE = PROJECT_ROOT / "installation.json"
 SUMMARY_FILE = PROJECT_ROOT / "CANVAS-AKTUELLT.md"
 LAST_RUN_FILE = PROJECT_ROOT / ".study-tools" / "canvas-last-run.json"

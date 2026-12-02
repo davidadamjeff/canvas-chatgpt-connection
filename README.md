@@ -29,7 +29,7 @@ Du behöver Python 3.10 eller senare och curl. Codex ger dig kommandot för att 
 
 ## Dina uppgifter
 
-Skillen skapar `.canvas-studiestod` i din hemkatalog för kursinformation och länkar. Codex frågar efter åtkomst om en kursfil saknas eller om appen behöver skrivåtkomst till mappen. Relevanta kursfiler kan laddas ner när du behöver dem. Du kan också be om en lokal att-göra-lista.
+Skillen skapar en synlig mapp som heter `Canvas-studiestod` direkt i din lokala hemmapp för kursinformation och länkar. Codex frågar efter åtkomst om en kursfil saknas eller om appen behöver skrivåtkomst till mappen. Relevanta kursfiler kan laddas ner när du behöver dem. Du kan också be om en lokal att-göra-lista.
 
 Canvas-innehåll som Codex läser för att svara kan behandlas av ChatGPT i båda lägena. Om du använder API-synk lagras även tokenfilen `installation.json` lokalt. Inkorgen hämtas separat när du uttryckligen ber om den. Canvas är källan för officiella besked.
 

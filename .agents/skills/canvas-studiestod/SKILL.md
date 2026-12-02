@@ -13,7 +13,7 @@ Använd webbläsaren som förstahandsval. Använd API-synken när studenten har 
 
 För Magisterprogram i ledarskap på HV, läs [programguiden](references/hv-saled.md). Utgå från inloggningen och kursrummen på studentens eget konto.
 
-Skapa eller återanvänd den privata mappen `~/.canvas-studiestod/` enligt [lokal studiemapp](references/lokal-studiemapp.md). Om Codex saknar skrivåtkomst, be studenten öppna mappen som projekt i Codex eller välja en lokal mapp som Codex får skriva i. Sätt inte upp en andra mapp om det redan finns en användbar installation där.
+Skapa eller återanvänd den privata mappen `~/Canvas-studiestod/` enligt [lokal studiemapp](references/lokal-studiemapp.md). Om Codex saknar skrivåtkomst, be studenten öppna mappen som projekt i Codex eller välja en lokal mapp som Codex får skriva i.
 
 ## Kolla Canvas i webbläsaren
 
@@ -25,7 +25,7 @@ Om kursen saknas i Översikt, kontrollera **Kurser → Alla kurser**. Om ett rum
 
 ## Ställ in lokal API-synk
 
-Använd `scripts/sync_canvas.py` i den här skillmappen. Den fungerar både installerad som personlig skill och i ett klonat projekt. Hitta den faktiska sökvägen via denna `SKILL.md`. Kör med Python 3.10+ och curl på användarens dator. Använd exempelvis `python3` på macOS/Linux eller `py -3` på Windows. Läs aldrig innehållet i `~/.canvas-studiestod/installation.json` i Codex. Filen innehåller användarens Canvas-token.
+Använd `scripts/sync_canvas.py` i den här skillmappen. Den fungerar både installerad som personlig skill och i ett klonat projekt. Hitta den faktiska sökvägen via denna `SKILL.md`. Kör med Python 3.10+ och curl på användarens dator. Använd exempelvis `python3` på macOS/Linux eller `py -3` på Windows. Läs aldrig innehållet i `~/Canvas-studiestod/installation.json` i Codex. Filen innehåller användarens Canvas-token.
 
 1. Kontrollera lokal Python-version och curl (på Windows `curl.exe --version`). Hjälp användaren få tag i saknade verktyg. Använd Codex på datorn så att terminalen, skriptet och den lokala konfigurationen finns på samma dator.
 2. Bekräfta att studenten har en API-token från en godkänd integration för just det här verktyget. Om det saknas, använd Canvas i webbläsaren. Hänvisa vid behov till lärosätets Canvas-support för att få en integration registrerad. [Canvas om OAuth för externa verktyg](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth).
@@ -37,7 +37,7 @@ För att ändra kursvalet guidar du till samma `setup` igen. Vid 401, be använd
 ## Kolla Canvas med API-synk
 
 - Kör `sync` när användaren vill ha aktuella uppgifter. Kör `status` för senaste körningen utan en ny hämtning. Läs översikten som anges i kommandots JSON-resultat. Saknas en installation, gå till Första gången.
-- Synken hämtar valda kurser. Vid frågor om en enskild kurs eller tidsperiod, avgränsa vad du läser och rapporterar. Använd underlagen i `~/.canvas-studiestod/kurser/<kurs-id>/CANVAS/` för att verifiera detaljer.
+- Synken hämtar valda kurser. Vid frågor om en enskild kurs eller tidsperiod, avgränsa vad du läser och rapporterar. Använd underlagen i `~/Canvas-studiestod/kurser/<kurs-id>/CANVAS/` för att verifiera detaljer.
 - API-synken sparar filinformation och länkar. Om en kursfil behövs, följ nedladdningsrutinen i [lokal studiemapp](references/lokal-studiemapp.md).
 - Prioritera nya eller ändrade annonser och konkreta handlingar. Läs berörda annonser i fulltext när deadlines eller instruktioner nämns. Ange datum och klockslag när källan anger dem, skilj allmänna besked från vad som gäller studenten och länka till Canvas. På första kollen kan äldre aktuella annonser också innehålla saker att göra. Redovisa eventuella hämtningsfel innan du drar slutsatser av saknade resultat.
 - När användaren uttryckligen ber att läsa Inkorgen, kör `sync --inbox`. Det hämtar kontots Inkorg, även meddelanden utanför valda kurser, utan att markera konversationer som lästa. Läs bara de trådar som behövs för svaret.

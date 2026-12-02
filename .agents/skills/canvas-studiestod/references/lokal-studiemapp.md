@@ -1,6 +1,6 @@
 # Lokal studiemapp
 
-Skapa `~/.canvas-studiestod/` första gången du hjälper studenten att komma igång. På macOS/Linux, skapa mappen med åtkomst bara för användaren (0700). På Windows, använd mappen i användarens egen profil. Om Codex saknar skrivåtkomst, be studenten ge tillgång till den specifika mappen eller välja en privat lokal mapp för webbläsarläget. Fortsätt med den läsning som går under tiden. API-skriptet använder alltid standardmappen.
+Skapa `Canvas-studiestod` direkt i användarens lokala hemmapp första gången du hjälper studenten att komma igång. Sökvägen är `~/Canvas-studiestod/` på macOS/Linux och `%USERPROFILE%\Canvas-studiestod` på Windows. På macOS/Linux, skapa mappen med åtkomst bara för användaren (0700). Om Codex saknar skrivåtkomst, be studenten ge tillgång till den specifika mappen eller välja en privat lokal mapp för webbläsarläget. Fortsätt med den läsning som går under tiden. API-skriptet använder alltid standardmappen.
 
 I mappen kan studenten ha `AI-STUDIEPROFIL.md` med bekräftad studietakt, starttermin och annan relevant information som de vill spara. Läs den om den finns innan du avgör vad som gäller studenten. Skapa eller uppdatera `ATT-GORA.md` när studenten ber om planeringsstöd. Bevara studentens egna anteckningar. Använd källänkar och stabila ID:n där de finns. Markera en uppgift klar först när studenten bekräftar det.
 

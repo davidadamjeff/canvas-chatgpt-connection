@@ -49,7 +49,11 @@ För att ändra kursval med sparad åtkomst, kör `setup --list-courses` och sed
 
 När Canvas-anslutningen är verifierad och kurserna är valda, men innan första ordinarie hämtningen, fråga en gång: ”Vill du koppla Google Drive så att jag kan kolla din basgrupps dokument samtidigt som jag gör första Canvas-kollen?” Gör samma avstämning i webbläsarläget efter lyckad inloggning och innan du går igenom kursinnehållet.
 
-Om studenten tackar ja, använd Google Drive-appen om den redan är ansluten. Saknas anslutning, hjälp studenten att ansluta Google Drive med kontot som har åtkomst till gruppmappen. Använd den mapplänk studenten redan gett, annars be om den. Kontrollera mappen via länken och använd bara den mappen för första översikten. Läs innehåll i enskilda dokument om studenten bett om det. Om Drive nekas åtkomst eller studenten avstår, fortsätt med Canvas och säg till om Drive-delen inte gick att kontrollera.
+Om studenten tackar ja, använd Google Drive-appen om den redan är ansluten. Saknas anslutning, hjälp studenten att ansluta Google Drive med kontot som har åtkomst till gruppmappen.
+
+Använd en mapplänk som studenten redan har gett. Utan länk, sök i Google Drive efter en mapp med det namn studenten har angett. För HV:s magisterprogram i ledarskap, sök på det exakta mappnamnet **Basgrupp 3** om studenten inte har angett en annan grupp. Om flera mappar matchar eller om du inte kan avgöra att träffen avser rätt grupp, visa alternativen och be studenten välja eller ge en direktlänk. Finns ingen träff, be om länken.
+
+Använd bara den valda mappen för första översikten. Läs innehåll i enskilda dokument om studenten bett om det. Om Drive nekas åtkomst eller studenten avstår, fortsätt med Canvas och säg till om Drive-delen inte gick att kontrollera.
 
 Kör första Canvas-hämtningen och kontrollen av den valda Drive-mappen i samma genomgång. Redovisa Canvas och Drive var för sig med länkar. Spara en användarspecifik mapplänk i `AI-STUDIEPROFIL.md` i den privata studiemappen om studenten vill återanvända den. Lägg aldrig länken i det publika repot.
 

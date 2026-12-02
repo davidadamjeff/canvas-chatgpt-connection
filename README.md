@@ -22,7 +22,7 @@ Efter installation i Codex kan du använda `$canvas-chatgpt-connection`. [OpenAI
 
 1. Codex ger dig en länk till ett formulär som körs på din dator. Öppna länken, klistra in token i det maskerade fältet och välj **Fortsätt**. Formuläret stängs när webbläsaren tillåter det och Codex fortsätter i chatten. Om du redan har en lokal `keys.yaml` kan Codex använda den.
 2. Codex verifierar kontot och väljer kurserna du vill följa. Om kursvalet behöver förtydligas frågar Codex i chatten. Du behöver inte öppna terminalen.
-3. Innan första hämtningen frågar skillen om du vill koppla Google Drive och ta med din basgrupps dokument i samma översikt. Om du tackar ja använder den den gruppmapp du pekar ut. Tackar du nej går den vidare med Canvas.
+3. Innan första hämtningen frågar skillen om du vill koppla Google Drive och ta med din basgrupps dokument i samma översikt. För HV:s magisterprogram söker den efter mappen **Basgrupp 3** om du inte anger en annan grupp eller delar en direktlänk. Tackar du nej går den vidare med Canvas.
 
 API-synken använder Python 3.10 eller senare och curl. Codex kör skriptet åt dig. Du kan också använda Canvas i webbläsaren om du vill fortsätta utan API-synk.
 

@@ -152,7 +152,7 @@ def exclusive_sync_lock() -> Any:
 
                 fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
-            raise RuntimeError("Canvas-studiestöd körs redan. Försök igen när körningen är klar.") from None
+            raise RuntimeError("Canvas ChatGPT Connection körs redan. Försök igen när körningen är klar.") from None
         try:
             yield
         finally:
@@ -194,13 +194,13 @@ class CanvasClient:
                 "fail",
                 "connect-timeout = 10",
                 f"max-time = {CANVAS_REQUEST_TIMEOUT_SECONDS}",
-                'user-agent = "Canvas-studiestod/1.0"',
+                'user-agent = "Canvas-ChatGPT-Connection/1.0"',
                 'header = "Accept: application/json"',
                 f'header = "Authorization: Bearer {curl_config_escape(self.token)}"',
                 "",
             ]
         )
-        with tempfile.TemporaryDirectory(prefix="canvas-studiestod-") as temporary_dir:
+        with tempfile.TemporaryDirectory(prefix="canvas-chatgpt-connection-") as temporary_dir:
             temporary = Path(temporary_dir)
             headers_path = temporary / "headers"
             body_path = temporary / "body"

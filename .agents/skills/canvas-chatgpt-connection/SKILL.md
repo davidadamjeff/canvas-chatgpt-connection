@@ -1,13 +1,13 @@
 ---
-name: canvas-studiestod
+name: canvas-chatgpt-connection
 description: Anslut studentens Canvas LMS-konto, spara kursinformation lokalt och sammanfatta anslag, deadlines, uppgifter och återkoppling. Har särskilt stöd för Högskolan Västs magisterprogram i ledarskap. Använd när studenten vill komma igång, hämta kursmaterial eller kolla Canvas.
 ---
 
-# Canvas-studiestöd
+# Canvas ChatGPT Connection
 
 ## Första gången
 
-Börja med att berätta för studenten vad Canvas-studiestöd gör innan du ber om åtkomst. Exempel: ”Jag hjälper dig att hålla koll på Canvas på Högskolan Väst. Jag kan visa nya anslag, deadlines och återkoppling, hitta kurs-PM och seminarieinstruktioner och spara en kursöversikt på din dator. Jag ändrar inget i Canvas.”
+Börja med att berätta för studenten vad skillen gör innan du ber om åtkomst. Exempel: ”Jag hjälper dig att hålla koll på Canvas på Högskolan Väst. Jag kan visa nya anslag, deadlines och återkoppling, hitta kurs-PM och seminarieinstruktioner och spara en kursöversikt på din dator. Jag ändrar inget i Canvas.”
 
 Om studenten börjar i vanliga Chat-läget, föreslå att de öppnar en Work-chatt i ChatGPT-appen på datorn. Ge dem en kort text att ta med, med Canvas-adressen, vad de vill kontrollera och eventuell lokal studiemapp. Om Work visar **Lokal/Moln**, välj **Lokal** när arbetsflödet behöver datorns filer. Fortsätt med inloggningen först där webbläsarstyrning är tillgänglig. Om studenten vill stanna i Chat, erbjud hjälp att sammanfatta material de själva delar.
 

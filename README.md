@@ -1,14 +1,14 @@
-# Canvas-studiestöd för Codex
+# Canvas ChatGPT Connection
 
-Canvas-studiestöd hjälper dig som studerar på Högskolan Väst att hålla koll på nya anslag, deadlines och återkoppling. Codex kan också hitta kurs-PM och seminarieinstruktioner och spara en kursöversikt med källänkar på din dator. Skillen är fristående från Högskolan Väst.
+Skillen hjälper dig som studerar på Högskolan Väst att hålla koll på nya anslag, deadlines och återkoppling. Codex kan också hitta kurs-PM och seminarieinstruktioner och spara en kursöversikt med källänkar på din dator. Skillen är fristående från Högskolan Väst.
 
 ## Kom igång
 
 Öppna Codex-läget i ChatGPT-appen på datorn. Klistra in det här i Codex:
 
-> Hämta och installera skillen från https://github.com/davidadamjeff/canvas-studiestod/tree/main/.agents/skills/canvas-studiestod. Läs dess SKILL.md och guida mig steg för steg tills jag kan göra min första Canvas-koll.
+> Hämta och installera skillen från https://github.com/davidadamjeff/canvas-chatgpt-connection/tree/main/.agents/skills/canvas-chatgpt-connection. Läs dess SKILL.md och guida mig steg för steg tills jag kan göra min första Canvas-koll.
 
-Om Codex ber dig öppna en ny chatt efter installationen, skriv `$canvas-studiestod Hjälp mig att komma igång med Canvas` där. Lokal Codex ingår även med ett gratis ChatGPT-konto, med planens användningsgränser. [OpenAI om Codex på olika planer](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan).
+Om Codex ber dig öppna en ny chatt efter installationen, skriv `$canvas-chatgpt-connection Hjälp mig att komma igång med Canvas` där. Lokal Codex ingår även med ett gratis ChatGPT-konto, med planens användningsgränser. [OpenAI om Codex på olika planer](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan).
 
 Du kan också klona repot, öppna mappen som projekt i Codex och säga ”Hjälp mig att ansluta Canvas”. Skillen finns redan i projektet.
 

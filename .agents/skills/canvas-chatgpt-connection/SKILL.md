@@ -45,6 +45,12 @@ Använd `scripts/sync_canvas.py` i den här skillmappen. Hitta sökvägen via de
 
 För att ändra kursval med sparad åtkomst, kör `setup --list-courses` och sedan `setup --course-id …`. Vid 401, hjälp studenten att lämna en ny utfärdad token för samma konto via lokalt formulär eller fil.
 
+## När första Canvas-kollen är klar
+
+När anslutningen fungerar och du har levererat den första översikten, avsluta svaret med frågan: ”Vill du att jag sätter upp en automatisk bevakning varje morgon som kollar nya händelser och kursbesked i Canvas?” Fråga en gång efter första lyckade hämtningen, oavsett anslutningssätt. Vänta med frågan om åtkomsten ännu inte fungerar.
+
+Om studenten tackar ja, stäm av tid och tidszon om de inte redan är kända. Kontrollera att appens schemaläggning kan använda den fungerande anslutningen innan du skapar bevakningen. Uppgiften ska jämföra nya och ändrade händelser, anslag och deadlines med den senaste lyckade hämtningen och länka till källorna. Vid API-synk, använd den sparade lokala anslutningen via skriptet. Lägg aldrig token i instruktionen för den schemalagda uppgiften. Säg till om lokal körning eller återkommande åtkomst saknas.
+
 ## Kolla Canvas med API-synk
 
 - Kör `sync` när användaren vill ha aktuella uppgifter. Kör `status` för senaste körningen utan en ny hämtning. Läs översikten som anges i kommandots JSON-resultat. Saknas en installation, gå till Första gången.

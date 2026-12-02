@@ -27,6 +27,8 @@ API-synken använder Python 3.10 eller senare och curl. Codex kör skriptet åt 
 
 Vid första hämtningen kan appen be om åtkomst till din studiemapp för att spara anslutningen och kursinformationen. Den kan också be om åtkomst till din Canvas-adress för att läsa kurserna. Codex förklarar vad den behöver tillgång till.
 
+Efter den första lyckade Canvas-kollen frågar skillen om du vill ha automatisk bevakning varje morgon för nya och ändrade händelser, anslag och deadlines.
+
 ## Om du bara vill kolla Canvas i webbläsaren
 
 Du kan göra en Canvas-koll direkt i **Work** med den inbyggda webbläsaren.

@@ -24,14 +24,19 @@ from typing import Any, Callable
 from urllib.parse import quote, urlencode, urljoin, urlparse
 
 
-PROJECT_ROOT = Path.home() / "Canvas-studiestod"
+LEGACY_PROJECT_ROOT = Path.home() / "Canvas-studiestod"
+PROJECT_ROOT = (
+    LEGACY_PROJECT_ROOT
+    if LEGACY_PROJECT_ROOT.is_dir() and not (Path.home() / "Canvas-Study").exists()
+    else Path.home() / "Canvas-Study"
+)
 CONFIG_FILE = PROJECT_ROOT / "installation.json"
-SUMMARY_FILE = PROJECT_ROOT / "CANVAS-AKTUELLT.md"
+SUMMARY_FILE = PROJECT_ROOT / "CANVAS-CURRENT.md"
 LAST_RUN_FILE = PROJECT_ROOT / ".study-tools" / "canvas-last-run.json"
 LOCK_FILE = PROJECT_ROOT / ".study-tools" / "canvas-sync.lock"
 GLOBAL_OUTPUT_DIR = PROJECT_ROOT / "CANVAS"
-DEFAULT_CANVAS_ORIGIN = "https://hv.instructure.com"
-GLOBAL_CONTEXT = {"id": "self", "code": "GLOBAL", "name": "Canvas-konto"}
+EXAMPLE_CANVAS_ORIGIN = "https://school.instructure.com"
+GLOBAL_CONTEXT = {"id": "self", "code": "GLOBAL", "name": "Canvas account"}
 CANVAS_REQUEST_ATTEMPTS = 3
 CANVAS_REQUEST_TIMEOUT_SECONDS = 45
 CANVAS_PROCESS_TIMEOUT_SECONDS = 50
@@ -89,17 +94,17 @@ def canvas_origin(value: str) -> str:
         or parsed.path not in ("", "/")
         or parsed.params or parsed.query or parsed.fragment
     ):
-        raise RuntimeError(f"Ange Canvas startsida, till exempel {DEFAULT_CANVAS_ORIGIN}")
+        raise RuntimeError(f"Enter the Canvas start page, for example {EXAMPLE_CANVAS_ORIGIN}")
     return f"https://{parsed.netloc}"
 
 
 def load_configuration() -> dict[str, Any]:
     if not CONFIG_FILE.exists():
-        raise RuntimeError("Ingen installation hittades. Kör setup först.")
+        raise RuntimeError("No installation found. Run setup first.")
     try:
         return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        raise RuntimeError("Den lokala installationsfilen kunde inte läsas.") from None
+        raise RuntimeError("The local installation file could not be read.") from None
 
 
 def client_from_config(config: dict[str, Any]) -> CanvasClient:
@@ -116,7 +121,7 @@ def validate_course_registry(courses: list[dict[str, str]]) -> None:
         missing = required.difference(course)
         if missing:
             raise RuntimeError(
-                f"Kursvalet saknar {', '.join(sorted(missing))} för en kurs"
+                f"The course selection is missing {', '.join(sorted(missing))} for a course"
             )
         course_id = str(course["id"])
         course_code = str(course["code"]).casefold()
@@ -125,11 +130,11 @@ def validate_course_registry(courses: list[dict[str, str]]) -> None:
             output.relative_to(project_root)
         except ValueError as error:
             raise RuntimeError(
-                f"Ogiltig lagringsplats utanför projektet för {course['code']}"
+                f"Invalid storage location outside the project for {course['code']}"
             ) from error
         if course_id in seen_ids or course_code in seen_codes or output in seen_outputs:
             raise RuntimeError(
-                f"Kursvalet innehåller en dubblett för {course['code']}"
+                f"The course selection contains a duplicate for {course['code']}"
             )
         seen_ids.add(course_id)
         seen_codes.add(course_code)
@@ -152,7 +157,7 @@ def exclusive_sync_lock() -> Any:
 
                 fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
-            raise RuntimeError("Canvas ChatGPT Connection körs redan. Försök igen när körningen är klar.") from None
+            raise RuntimeError("Canvas ChatGPT Connection is already running. Try again when the run has finished.") from None
         try:
             yield
         finally:
@@ -171,13 +176,13 @@ class CanvasClient:
     def __init__(self, base_url: str, token: str) -> None:
         self.base_url = base_url.rstrip("/")
         if not re.fullmatch(r"[!-~]+", token):
-            raise RuntimeError("Canvas-token är tom eller innehåller ogiltiga tecken.")
+            raise RuntimeError("The Canvas token is empty or contains invalid characters.")
         self.token = token
         parsed = urlparse(self.base_url)
         self.expected_host = parsed.netloc
         self.curl = shutil.which("curl.exe" if os.name == "nt" else "curl")
         if not self.curl:
-            raise RuntimeError("curl saknas. Installera curl och försök igen.")
+            raise RuntimeError("curl is missing. Install curl and try again.")
 
     def get_page(self, url: str) -> tuple[Any, str | None]:
         parsed = urlparse(url)
@@ -186,7 +191,7 @@ class CanvasClient:
             or parsed.netloc != self.expected_host
             or not parsed.path.startswith("/api/v1/")
         ):
-            raise RuntimeError("Avbröt ett anrop utanför Canvas API på den valda domänen.")
+            raise RuntimeError("Blocked a request outside the Canvas API on the selected domain.")
         config = "\n".join(
             [
                 "silent",
@@ -230,7 +235,7 @@ class CanvasClient:
                     )
                 except subprocess.TimeoutExpired:
                     detail = (
-                        f"processöverskridande tidsgräns "
+                        f"process timeout "
                         f"({CANVAS_PROCESS_TIMEOUT_SECONDS} s)"
                     )
                     curl_code = None
@@ -242,10 +247,10 @@ class CanvasClient:
                     )
                     if result.returncode == 0:
                         break
-                    detail = result.stderr.strip() or "okänt curl-fel"
-                    detail = detail.replace(url, "[Canvas-anrop]")
+                    detail = result.stderr.strip() or "unknown curl error"
+                    detail = detail.replace(url, "[Canvas request]")
                     detail = detail.replace(self.base_url, "[Canvas]")
-                    detail = detail.replace(self.token, "[hemlig token]")
+                    detail = detail.replace(self.token, "[secret token]")
                     curl_code = result.returncode
 
                 status_codes = re.findall(r"^HTTP/\S+\s+(\d{3})", response_headers, re.MULTILINE)
@@ -263,15 +268,15 @@ class CanvasClient:
                     status_text += f", HTTP {http_status}"
                 elapsed = monotonic() - request_started
                 raise RuntimeError(
-                    f"Canvas GET {parsed.path} misslyckades efter {attempt} "
-                    f"försök ({status_text}, {elapsed:.1f} s): {detail}"
+                    f"Canvas GET {parsed.path} failed after {attempt} "
+                    f"attempt(s) ({status_text}, {elapsed:.1f} s): {detail}"
                 ) from None
 
             assert result is not None
             try:
                 payload = json.loads(body_path.read_text(encoding="utf-8"))
             except json.JSONDecodeError as error:
-                raise RuntimeError("Canvas returnerade inte giltig JSON") from error
+                raise RuntimeError("Canvas did not return valid JSON") from error
             next_url = self._next_link(headers_path.read_text(encoding="utf-8"))
             return payload, next_url
 
@@ -290,7 +295,7 @@ class CanvasClient:
         while url:
             page, url = self.get_page(url)
             if not isinstance(page, list):
-                raise RuntimeError(f"Canvas returnerade oväntat format för {path}")
+                raise RuntimeError(f"Canvas returned an unexpected format for {path}")
             items.extend(item for item in page if isinstance(item, dict))
         return items
 
@@ -300,7 +305,7 @@ class CanvasClient:
         query = f"?{urlencode(params)}" if params else ""
         payload, _ = self.get_page(f"{self.base_url}{path}{query}")
         if not isinstance(payload, dict):
-            raise RuntimeError(f"Canvas returnerade oväntat format för {path}")
+            raise RuntimeError(f"Canvas returned an unexpected format for {path}")
         return payload
 
 
@@ -405,7 +410,7 @@ def normalize_announcement(item: dict[str, Any], course: dict[str, str]) -> dict
         "id": str(item.get("id", "")),
         "course_id": course["id"],
         "course_code": course["code"],
-        "title": item.get("title") or "Namnlös annons",
+        "title": item.get("title") or "Untitled announcement",
         "message_html": message_html,
         "message_text": html_to_text(message_html),
         "posted_at": item.get("posted_at"),
@@ -496,20 +501,20 @@ def sync_announcements(
 
 
 def render_announcement(item: dict[str, Any], course: dict[str, str]) -> str:
-    state = "Aktuell" if item.get("is_current") else "Inte längre med i API-resultatet"
-    author = item.get("author", {}).get("display_name") or "Okänd avsändare"
+    state = "Current" if item.get("is_current") else "No longer in the API result"
+    author = item.get("author", {}).get("display_name") or "Unknown sender"
     lines = [
-        f"# {item.get('title') or 'Namnlös annons'}",
+        f"# {item.get('title') or 'Untitled announcement'}",
         "",
-        f"- Kurs: {course['name']}",
-        f"- Publicerad: {item.get('posted_at') or 'Okänd tid'}",
-        f"- Avsändare: {author}",
+        f"- Course: {course['name']}",
+        f"- Posted: {item.get('posted_at') or 'Unknown time'}",
+        f"- Sender: {author}",
         f"- Status: {state}",
-        f"- Källa: {item.get('url') or course['announcements_url']}",
+        f"- Source: {item.get('url') or course['announcements_url']}",
         "",
-        "## Innehåll",
+        "## Content",
         "",
-        item.get("message_text") or "_Annonsen saknar textinnehåll._",
+        item.get("message_text") or "_The announcement has no text content._",
         "",
     ]
     attachments = item.get("attachments") or []
@@ -673,7 +678,7 @@ def fetch_pages(
     def get_page(item: dict[str, Any]) -> dict[str, Any]:
         slug = item.get("url") if item.get("page_id") is not None else item.get("page_url")
         if not slug:
-            raise RuntimeError("Canvas-sidan saknar sididentifierare")
+            raise RuntimeError("The Canvas page has no page identifier")
         detail = client.get_object(
             f"/api/v1/courses/{course_id}/pages/{quote(str(slug), safe='')}"
         )
@@ -952,7 +957,7 @@ def item_title(data: dict[str, Any]) -> str:
         or data.get("name")
         or plannable.get("title")
         or plannable.get("name")
-        or "Namnlös aktivitet"
+        or "Untitled activity"
     )
 
 
@@ -974,7 +979,7 @@ def item_date(data: dict[str, Any]) -> str | None:
 def local_time_label(value: str | None) -> str:
     parsed = parse_timestamp(value)
     if parsed is None:
-        return "utan angivet datum"
+        return "no date given"
     localized = parsed.astimezone()
     return localized.strftime("%Y-%m-%d %H.%M")
 
@@ -1021,7 +1026,7 @@ def is_duplicate_deadline_event(row: dict[str, Any], rows: list[dict[str, Any]])
     if row["kind"] != "calendar_event" or row["due"].year == datetime.max.year:
         return False
     lowered = row["title"].casefold()
-    if not any(word in lowered for word in ("deadline", "examination", "inlämning", "omexamination")):
+    if not any(word in lowered for word in ("deadline", "due", "exam", "examination", "submission", "inlämning", "omexamination")):
         return False
     return any(
         other["kind"] == "assignment"
@@ -1042,11 +1047,11 @@ def render_summary(
     now = parse_timestamp(checked_at) or utc_now()
     recent_cutoff = now - timedelta(days=45)
     lines = [
-        "# Canvas – aktuellt",
+        "# Canvas – current",
         "",
-        f"> Senast synkroniserad {now.astimezone():%Y-%m-%d %H.%M %Z}. Canvas är alltid formell källa.",
+        f"> Last synced {now.astimezone():%Y-%m-%d %H:%M %Z}. Canvas is always the official source.",
         "",
-        "## Nya eller ändrade annonser",
+        "## New or changed announcements",
         "",
     ]
     announcements: list[tuple[str, str, dict[str, Any]]] = []
@@ -1059,9 +1064,9 @@ def render_summary(
         for item in result["items"]:
             posted = parse_timestamp(item.get("posted_at"))
             if item.get("id") in new_ids and (posted is None or posted >= recent_cutoff):
-                announcements.append((course["code"], "Ny", item))
+                announcements.append((course["code"], "New", item))
             elif item.get("id") in changed_ids:
-                announcements.append((course["code"], "Ändrad", item))
+                announcements.append((course["code"], "Changed", item))
     announcements.sort(key=lambda value: value[2].get("posted_at") or "", reverse=True)
     if announcements:
         for course_code, state, item in announcements[:30]:
@@ -1070,38 +1075,38 @@ def render_summary(
             label = f"[{title}]({url})" if url else title
             lines.append(f"- **{state} – {course_code}:** {label} ({local_time_label(item.get('posted_at'))})")
         if len(announcements) > 30:
-            lines.append(f"- …och {len(announcements) - 30} ytterligare nya eller ändrade annonser i kursfilerna.")
+            lines.append(f"- …and {len(announcements) - 30} more new or changed announcements in the course files.")
     else:
-        lines.append("- Inga nya eller ändrade annonser sedan föregående synkning.")
+        lines.append("- No new or changed announcements since the previous sync.")
 
-    lines.extend(["", "## Varningar: saknade inlämningar", ""])
+    lines.extend(["", "## Warnings: missing submissions", ""])
     missing = current_data(global_results.get("missing_submissions"))
     missing.sort(key=lambda item: item.get("due_at") or "")
     if missing:
         for item in missing[:30]:
             assignment = item.get("assignment") if isinstance(item.get("assignment"), dict) else item
-            title = assignment.get("name") or assignment.get("title") or "Namnlös uppgift"
+            title = assignment.get("name") or assignment.get("title") or "Untitled assignment"
             url = item_url(assignment, base_url)
             label = f"[{escape_markdown(title)}]({url})" if url else escape_markdown(title)
             lines.append(f"- **{local_time_label(assignment.get('due_at'))}:** {label}")
     else:
-        lines.append("- Canvas rapporterar inga saknade inlämningar i de bevakade kurserna.")
+        lines.append("- Canvas reports no missing submissions in the watched courses.")
 
-    lines.extend(["", "## Nyligen bedömt", ""])
+    lines.extend(["", "## Recently graded", ""])
     graded = current_data(global_results.get("recently_graded"))
     graded.sort(key=lambda item: item.get("graded_at") or item.get("posted_at") or "", reverse=True)
     if graded:
         for item in graded[:20]:
             assignment = item.get("assignment") if isinstance(item.get("assignment"), dict) else {}
-            title = assignment.get("name") or f"Uppgift {item.get('assignment_id')}"
+            title = assignment.get("name") or f"Assignment {item.get('assignment_id')}"
             url = item_url(assignment, base_url) or str(item.get("preview_url") or "")
-            grade = item.get("grade") or item.get("score") or "bedömd"
+            grade = item.get("grade") or item.get("score") or "graded"
             label = f"[{escape_markdown(title)}]({url})" if url else escape_markdown(title)
             lines.append(f"- **{grade}:** {label} ({local_time_label(item.get('graded_at') or item.get('posted_at'))})")
     else:
-        lines.append("- Inga nyligen bedömda inlämningar hittades.")
+        lines.append("- No recently graded submissions found.")
 
-    lines.extend(["", "## Inlämningsöversikt", ""])
+    lines.extend(["", "## Submission overview", ""])
     submission_rows: list[tuple[datetime, str, dict[str, Any]]] = []
     for course in courses:
         for submission in current_data(results.get(course["id"], {}).get("submissions")):
@@ -1118,51 +1123,51 @@ def render_summary(
     if submission_rows:
         for due, code, submission in submission_rows[:40]:
             assignment = submission.get("assignment") or {}
-            title = assignment.get("name") or f"Uppgift {submission.get('assignment_id')}"
+            title = assignment.get("name") or f"Assignment {submission.get('assignment_id')}"
             url = item_url(assignment, base_url) or str(submission.get("preview_url") or "")
             label = f"[{escape_markdown(title)}]({url})" if url else escape_markdown(title)
             workflow = {
-                "unsubmitted": "inte inlämnad",
-                "submitted": "inlämnad",
-                "graded": "bedömd",
-                "pending_review": "väntar på granskning",
+                "unsubmitted": "not submitted",
+                "submitted": "submitted",
+                "graded": "graded",
+                "pending_review": "pending review",
             }.get(
                 str(submission.get("workflow_state") or ""),
-                str(submission.get("workflow_state") or "okänd"),
+                str(submission.get("workflow_state") or "unknown"),
             )
             flags: list[str] = [workflow]
             if submission.get("missing"):
-                flags.append("saknas")
+                flags.append("missing")
             if submission.get("late"):
-                flags.append("sen")
+                flags.append("late")
             grade = submission.get("grade")
             score = submission.get("score")
             if grade is not None:
-                flags.append(f"betyg {grade}")
+                flags.append(f"grade {grade}")
             elif score is not None:
-                flags.append(f"{score} poäng")
+                flags.append(f"{score} points")
             comments = submission.get("submission_comments") or []
             if comments:
-                flags.append(f"{len(comments)} lärarkommentarer")
+                flags.append(f"{len(comments)} teacher comments")
             due_label = (
-                "ingen deadline"
+                "no deadline"
                 if due.year == datetime.max.year
                 else local_time_label(due.isoformat())
             )
             lines.append(f"- **{due_label} – {code}:** {label} ({', '.join(flags)})")
     else:
-        lines.append("- Inga inlämningsposter finns ännu i de bevakade kurserna.")
+        lines.append("- No submission records in the watched courses yet.")
 
-    lines.extend(["", "## Kursstatus och betyg", ""])
+    lines.extend(["", "## Course status and grades", ""])
     for course in courses:
         course_data = current_data(results.get(course["id"], {}).get("course"))
         enrollments = current_data(results.get(course["id"], {}).get("enrollments"))
-        status_value = course_data[0].get("workflow_state") if course_data else "okänd"
+        status_value = course_data[0].get("workflow_state") if course_data else "unknown"
         status = {
-            "available": "tillgänglig",
-            "completed": "avslutad",
-            "unpublished": "opublicerad",
-            "deleted": "borttagen",
+            "available": "available",
+            "completed": "completed",
+            "unpublished": "unpublished",
+            "deleted": "deleted",
         }.get(str(status_value), str(status_value))
         term = (
             (course_data[0].get("term") or {}).get("name")
@@ -1170,41 +1175,41 @@ def render_summary(
             else None
         )
         enrollment = enrollments[0] if enrollments else {}
-        enrollment_value = enrollment.get("enrollment_state") or "okänd"
+        enrollment_value = enrollment.get("enrollment_state") or "unknown"
         enrollment_state = {
-            "active": "aktiv",
-            "completed": "avslutad",
-            "invited": "inbjuden",
-            "inactive": "inaktiv",
+            "active": "active",
+            "completed": "completed",
+            "invited": "invited",
+            "inactive": "inactive",
         }.get(str(enrollment_value), str(enrollment_value))
         score = (
             enrollment.get("computed_current_score")
             if enrollment.get("computed_current_score") is not None
             else enrollment.get("current_score")
         )
-        score_label = "inget resultat rapporterat" if score is None else f"{score} %"
+        score_label = "no score reported" if score is None else f"{score} %"
         grades = enrollment.get("grades") if isinstance(enrollment.get("grades"), dict) else {}
         grade_url = str(grades.get("html_url") or "")
         score_display = f"[{score_label}]({grade_url})" if grade_url else score_label
-        term_label = f", period {term}" if term else ""
+        term_label = f", term {term}" if term else ""
         lines.append(
-            f"- **{course['code']}:** kurs {status}, registrering {enrollment_state}{term_label}; {score_display}."
+            f"- **{course['code']}:** course {status}, enrollment {enrollment_state}{term_label}; {score_display}."
         )
 
-    lines.extend(["", "## Mina Canvas-grupper", ""])
+    lines.extend(["", "## My Canvas groups", ""])
     groups = current_data(global_results.get("groups"))
     course_codes = {str(course["id"]): course["code"] for course in courses}
     if global_results.get("groups_stale"):
-        lines.append("- Canvas-kontrollen misslyckades; visar senast hämtade lokala gruppuppgifter.")
+        lines.append("- The Canvas check failed; showing the most recently fetched local group data.")
     if groups:
         for group in sorted(groups, key=lambda item: str(item.get("name") or "")):
             code = course_codes.get(str(group.get("course_id")), "Canvas")
             members = len(group.get("users") or [])
-            lines.append(f"- **{code}:** {group.get('name') or 'Namnlös grupp'} ({members} medlemmar)")
+            lines.append(f"- **{code}:** {group.get('name') or 'Untitled group'} ({members} members)")
     else:
-        lines.append("- Du tillhör ännu ingen grupp i de bevakade kurserna.")
+        lines.append("- You are not in any group in the watched courses yet.")
 
-    lines.extend(["", "## Oläst kommunikation", ""])
+    lines.extend(["", "## Unread communication", ""])
     unread_conversations = [
         item for item in current_data(global_results.get("conversations"))
         if item.get("workflow_state") == "unread"
@@ -1218,7 +1223,7 @@ def render_summary(
                 unread_topics.append((course["code"], topic, unread_count))
     for group in current_data(global_results.get("groups")):
         code = course_codes.get(str(group.get("course_id")), "Canvas")
-        group_label = f"{code}/{group.get('name') or 'grupp'}"
+        group_label = f"{code}/{group.get('name') or 'group'}"
         for topic in group.get("discussion_topics") or []:
             if not isinstance(topic, dict):
                 continue
@@ -1228,27 +1233,27 @@ def render_summary(
                 unread_topics.append((group_label, topic, unread_count))
     if unread_conversations or unread_topics:
         for conversation in unread_conversations[:20]:
-            subject = conversation.get("subject") or "Meddelande utan ämne"
-            lines.append(f"- **Inkorg:** {subject} ({conversation.get('message_count') or len(conversation.get('messages') or [])} meddelanden)")
+            subject = conversation.get("subject") or "Message without subject"
+            lines.append(f"- **Inbox:** {subject} ({conversation.get('message_count') or len(conversation.get('messages') or [])} messages)")
         for code, topic, count in unread_topics[:20]:
             url = item_url(topic, base_url)
-            title = escape_markdown(topic.get("title") or "Diskussion")
+            title = escape_markdown(topic.get("title") or "Discussion")
             label = f"[{title}]({url})" if url else title
             lines.append(
-                f"- **{code}:** {label} ({quantity(count, 'oläst inlägg', 'olästa inlägg')})"
+                f"- **{code}:** {label} ({quantity(count, 'unread post', 'unread posts')})"
             )
     else:
-        lines.append("- Inga olästa diskussionsinlägg hittades.")
+        lines.append("- No unread discussion posts found.")
     if "conversations" not in global_results:
-        lines.append("- Inkorgen ingår inte i denna översikt.")
+        lines.append("- The inbox is not included in this overview.")
 
-    lines.extend(["", "## Nytt eller ändrat kursmaterial", ""])
+    lines.extend(["", "## New or changed course material", ""])
     material_rows: list[tuple[str, str, str, dict[str, Any]]] = []
     source_labels = {
-        "modules": "modul",
-        "pages": "sida",
-        "files": "fil",
-        "discussions": "diskussion",
+        "modules": "module",
+        "pages": "page",
+        "files": "file",
+        "discussions": "discussion",
         "quizzes": "quiz",
     }
     for course in courses:
@@ -1259,7 +1264,7 @@ def render_summary(
             new_keys = set(result.get("new_keys", []))
             changed_keys = set(result.get("changed_keys", []))
             for record in result.get("items", []):
-                state = "Ny" if record.get("key") in new_keys else "Ändrad" if record.get("key") in changed_keys else ""
+                state = "New" if record.get("key") in new_keys else "Changed" if record.get("key") in changed_keys else ""
                 if state:
                     material_rows.append((course["code"], state, label, record.get("data", {})))
     if material_rows:
@@ -1269,11 +1274,11 @@ def render_summary(
             display = f"[{escape_markdown(title)}]({url})" if url else escape_markdown(title)
             lines.append(f"- **{state} {label} – {code}:** {display}")
         if len(material_rows) > 30:
-            lines.append(f"- …och {len(material_rows) - 30} ytterligare nya eller ändrade objekt i kursfilerna.")
+            lines.append(f"- …and {len(material_rows) - 30} more new or changed items in the course files.")
     else:
-        lines.append("- Inget kursmaterial har tillkommit eller ändrats sedan föregående synkning.")
+        lines.append("- No course material has been added or changed since the previous sync.")
 
-    lines.extend(["", "## Att göra enligt Planner", ""])
+    lines.extend(["", "## To do according to Planner", ""])
     planner_rows: list[dict[str, Any]] = []
     planner_urls: set[str] = set()
     for course in courses:
@@ -1306,12 +1311,12 @@ def render_summary(
         for row in planner_rows[:40]:
             due, code, title, url = row["due"], row["code"], row["title"], row["url"]
             label = f"[{escape_markdown(title)}]({url})" if url else escape_markdown(title)
-            due_label = "utan angivet datum" if due.year == datetime.max.year else local_time_label(due.isoformat())
+            due_label = "no date given" if due.year == datetime.max.year else local_time_label(due.isoformat())
             lines.append(f"- **{due_label} – {code}:** {label}")
     else:
-        lines.append("- Canvas Planner visar inga ofärdiga aktiviteter i det hämtade intervallet.")
+        lines.append("- Canvas Planner shows no unfinished activities in the fetched range.")
 
-    lines.extend(["", "## Övriga kommande uppgifter", ""])
+    lines.extend(["", "## Other upcoming assignments", ""])
     assignment_rows: list[tuple[datetime, str, str, str]] = []
     for course in courses:
         result = results.get(course["id"], {}).get("assignments")
@@ -1335,14 +1340,14 @@ def render_summary(
             label = f"[{escape_markdown(title)}]({url})" if url else escape_markdown(title)
             lines.append(f"- **{local_time_label(due.isoformat())} – {code}:** {label}")
     else:
-        lines.append("- Inga ytterligare odubbletterade uppgifter med kommande datum hittades.")
+        lines.append("- No further non-duplicate assignments with upcoming dates found.")
 
     lines.extend(
         [
             "",
-            "## Synkroniserade datakällor",
+            "## Synced data sources",
             "",
-            "| Kurs | Moduler | Sidor | Filer | Diskussioner | Quiz | Inlämningar | Registreringar |",
+            "| Course | Modules | Pages | Files | Discussions | Quizzes | Submissions | Enrollments |",
             "|---|---:|---:|---:|---:|---:|---:|---:|",
         ]
     )
@@ -1357,15 +1362,15 @@ def render_summary(
     lines.extend(
         [
             "",
-            "Kontodata: "
-            f"{quantity(current_count(global_results.get('groups')), 'grupp', 'grupper')}, "
-            f"{quantity(current_count(global_results.get('missing_submissions')), 'saknad inlämning', 'saknade inlämningar')}, "
-            f"{quantity(current_count(global_results.get('recently_graded')), 'nyligen bedömd', 'nyligen bedömda')}.",
+            "Account data: "
+            f"{quantity(current_count(global_results.get('groups')), 'group', 'groups')}, "
+            f"{quantity(current_count(global_results.get('missing_submissions')), 'missing submission', 'missing submissions')}, "
+            f"{quantity(current_count(global_results.get('recently_graded')), 'recently graded', 'recently graded')}.",
         ]
     )
 
     if errors:
-        lines.extend(["", "## Hämtningsfel", ""])
+        lines.extend(["", "## Fetch errors", ""])
         lines.extend(f"- {error}" for error in errors)
     lines.append("")
     return "\n".join(lines)
@@ -1378,7 +1383,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
     courses = config["courses"]
     validate_course_registry(courses)
     if str(client.get_object("/api/v1/users/self/profile").get("id")) != config["user_id"]:
-        raise RuntimeError("Canvas-kontot stämmer inte med den lokala installationen.")
+        raise RuntimeError("The Canvas account does not match the local installation.")
     now = utc_now()
     checked_at = iso_utc(now)
     start_date = "2000-01-01"
@@ -1402,7 +1407,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
         )
     except Exception as error:
         all_enrollments = []
-        errors.append(f"registreringar och betygsöversikt: {error}")
+        errors.append(f"enrollments and grade overview: {error}")
 
     for course in courses:
         course_id = course["id"]
@@ -1425,7 +1430,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
                 output_dir / "announcements.json", course, announcements, checked_at
             )
         except Exception as error:  # Continue safely with the other sources/courses.
-            errors.append(f"{course['code']} annonser: {error}")
+            errors.append(f"{course['code']} announcements: {error}")
 
         try:
             planner = client.get_all(
@@ -1461,7 +1466,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
                 assignments, checked_at, assignment_key
             )
         except Exception as error:
-            errors.append(f"{course['code']} uppgifter: {error}")
+            errors.append(f"{course['code']} assignments: {error}")
 
         assignments_data = current_data(course_results.get("assignments"))
 
@@ -1477,7 +1482,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
             )
         except Exception as error:
             modules = []
-            errors.append(f"{course['code']} moduler: {error}")
+            errors.append(f"{course['code']} modules: {error}")
 
         try:
             submissions = client.get_all(
@@ -1501,7 +1506,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
                 submission_key,
             )
         except Exception as error:
-            errors.append(f"{course['code']} egna inlämningar: {error}")
+            errors.append(f"{course['code']} own submissions: {error}")
 
         try:
             course_status = fetch_course_status(client, course_id)
@@ -1514,7 +1519,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
                 prefixed_key("course", "id"),
             )
         except Exception as error:
-            errors.append(f"{course['code']} kursstatus: {error}")
+            errors.append(f"{course['code']} course status: {error}")
 
         if all_enrollments:
             enrollments = [
@@ -1543,10 +1548,10 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
             )
             if metadata.get("detail_errors"):
                 errors.append(
-                    f"{course['code']} diskussioner: {metadata['detail_errors']} trådar saknar fullständigt innehåll"
+                    f"{course['code']} discussions: {metadata['detail_errors']} threads are missing full content"
                 )
         except Exception as error:
-            errors.append(f"{course['code']} diskussioner: {error}")
+            errors.append(f"{course['code']} discussions: {error}")
 
         if modules:
             try:
@@ -1562,10 +1567,10 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
                 )
                 if metadata.get("detail_errors"):
                     errors.append(
-                        f"{course['code']} sidor: {metadata['detail_errors']} sidor saknar fullständigt innehåll"
+                        f"{course['code']} pages: {metadata['detail_errors']} pages are missing full content"
                     )
             except Exception as error:
-                errors.append(f"{course['code']} sidor: {error}")
+                errors.append(f"{course['code']} pages: {error}")
 
             try:
                 files, metadata = fetch_files(client, course_id, modules)
@@ -1581,10 +1586,10 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
                 detail_errors = sum(1 for item in files if item.get("_detail_error"))
                 if detail_errors:
                     errors.append(
-                        f"{course['code']} filer: {detail_errors} filer saknar fullständig metadata"
+                        f"{course['code']} files: {detail_errors} files are missing full metadata"
                     )
             except Exception as error:
-                errors.append(f"{course['code']} filer: {error}")
+                errors.append(f"{course['code']} files: {error}")
 
             try:
                 quizzes, metadata = fetch_quizzes(
@@ -1600,7 +1605,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
                     metadata,
                 )
             except Exception as error:
-                errors.append(f"{course['code']} quiz: {error}")
+                errors.append(f"{course['code']} quizzes: {error}")
 
     course_ids = {str(course["id"]) for course in courses}
     GLOBAL_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1618,7 +1623,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
         )
         group_errors = sum(1 for item in groups if item.get("_detail_error"))
         if group_errors:
-            errors.append(f"grupper: {group_errors} grupper saknar medlemsdetaljer")
+            errors.append(f"groups: {group_errors} groups are missing member details")
         group_discussion_errors = sum(
             int((item.get("discussion_metadata") or {}).get("detail_errors") or 0)
             for item in groups
@@ -1626,13 +1631,13 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
         )
         if group_discussion_errors:
             errors.append(
-                f"gruppdiskussioner: {group_discussion_errors} trådar saknar fullständigt innehåll"
+                f"group discussions: {group_discussion_errors} threads are missing full content"
             )
     except Exception as error:
         groups_path = GLOBAL_OUTPUT_DIR / "groups.json"
         global_results["groups"] = load_json(groups_path, {"items": []})
         global_results["groups_stale"] = True
-        errors.append(f"grupper: {error}")
+        errors.append(f"groups: {error}")
 
     try:
         missing_params = [("course_ids[]", course_id) for course_id in sorted(course_ids)]
@@ -1656,7 +1661,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
             missing_submission_key,
         )
     except Exception as error:
-        errors.append(f"saknade inlämningar: {error}")
+        errors.append(f"missing submissions: {error}")
 
     try:
         recently_graded = client.get_all(
@@ -1684,7 +1689,7 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
             graded_submission_key,
         )
     except Exception as error:
-        errors.append(f"nyligen bedömt: {error}")
+        errors.append(f"recently graded: {error}")
 
     if inbox:
         try:
@@ -1700,9 +1705,9 @@ def sync(days: int, inbox: bool) -> dict[str, Any]:
                 {"full_threads": True, "auto_mark_as_read": False, "detail_errors": conversation_errors},
             )
             if conversation_errors:
-                errors.append(f"Canvas Inkorg: {conversation_errors} trådar saknar fullständigt innehåll")
+                errors.append(f"Canvas inbox: {conversation_errors} threads are missing full content")
         except Exception as error:
-            errors.append(f"Canvas Inkorg: {error}")
+            errors.append(f"Canvas inbox: {error}")
 
     write_text_atomic(
         SUMMARY_FILE,
@@ -1753,13 +1758,13 @@ def read_keys_file(path: Path) -> tuple[str, str]:
         with path.expanduser().open(encoding="utf-8-sig") as file:
             content = file.read(4097)
     except (OSError, UnicodeError):
-        raise RuntimeError("Kunde inte läsa den lokala keys.yaml-filen.") from None
+        raise RuntimeError("Could not read the local keys.yaml file.") from None
     fields = {}
     lines = [
         line.rstrip() for line in content.splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
-    error = "keys.yaml ska ha en canvas-sektion med base_url och access_token."
+    error = "keys.yaml must have a canvas section with base_url and access_token."
     if len(content) > 4096 or not lines or lines[0] != "canvas:":
         raise RuntimeError(error)
     for line in lines[1:]:
@@ -1788,42 +1793,42 @@ def setup(
     keys_file: Path | None = None,
     selected_ids: list[str] | None = None,
     list_courses: bool = False,
-    expected_origin: str = DEFAULT_CANVAS_ORIGIN,
+    expected_origin: str | None = None,
 ) -> None:
     config = load_configuration() if CONFIG_FILE.exists() else None
     noninteractive = keys_file is not None or selected_ids is not None or list_courses
     if keys_file is not None:
         base_url, token = read_keys_file(keys_file)
-        if base_url != canvas_origin(expected_origin):
-            raise RuntimeError("Canvas-adressen i filen matchar inte den valda Canvas-adressen.")
+        if expected_origin and base_url != canvas_origin(expected_origin):
+            raise RuntimeError("The Canvas address in the file does not match the selected Canvas address.")
         if config and base_url != config["base_url"]:
-            raise RuntimeError("Canvas-adressen skiljer sig från den lokala installationens adress.")
+            raise RuntimeError("The Canvas address differs from the local installation's address.")
     elif config and not renew_token:
         base_url = config["base_url"]
         token = config["access_token"]
     else:
         if noninteractive:
-            raise RuntimeError("Ingen sparad Canvas-installation. Ange en lokal keys.yaml-fil först.")
+            raise RuntimeError("No saved Canvas installation. Provide a local keys.yaml file first.")
         if config:
             base_url = config["base_url"]
         else:
             base_url = canvas_origin(
-                input(f"Canvas startsida [{DEFAULT_CANVAS_ORIGIN}]: ").strip() or DEFAULT_CANVAS_ORIGIN
+                input(f"Canvas start page (for example {EXAMPLE_CANVAS_ORIGIN}): ").strip()
             )
         with warnings.catch_warnings():
             warnings.simplefilter("error", getpass.GetPassWarning)
             try:
-                token = getpass.getpass("Canvas API-token (visas inte när du klistrar in): ").strip()
+                token = getpass.getpass("Canvas API token (hidden while you paste): ").strip()
             except getpass.GetPassWarning:
-                raise RuntimeError("Öppna en egen lokal terminal och kör setup där.") from None
+                raise RuntimeError("Open your own local terminal and run setup there.") from None
 
     client = CanvasClient(base_url, token)
     profile = client.get_object("/api/v1/users/self/profile")
     if not profile.get("id"):
-        raise RuntimeError("Canvas returnerade inget konto-ID.")
+        raise RuntimeError("Canvas returned no account ID.")
     user_id = str(profile["id"])
     if config and config["user_id"] != user_id:
-        raise RuntimeError("Token tillhör ett annat Canvas-konto än den lokala installationen.")
+        raise RuntimeError("The token belongs to a different Canvas account than the local installation.")
     available = {}
     for course in client.get_all(
         "/api/v1/courses",
@@ -1837,10 +1842,10 @@ def setup(
             "name": course["name"],
             "code": course.get("course_code") or course_id,
             "announcements_url": f"{base_url}/courses/{course_id}/announcements",
-            "output_dir": f"kurser/{course_id}/CANVAS",
+            "output_dir": f"courses/{course_id}/CANVAS",
         }
     if not available:
-        raise RuntimeError("Canvas hittade inga aktiva studentkurser på det här kontot.")
+        raise RuntimeError("Canvas found no active student courses on this account.")
 
     previous = [course["id"] for course in config["courses"] if course["id"] in available] if config else []
     if noninteractive:
@@ -1852,18 +1857,18 @@ def setup(
             return
         selected = list(dict.fromkeys(selected_ids))
         if not selected or any(course_id not in available for course_id in selected):
-            raise RuntimeError("Kursvalet innehåller en kurs som inte finns bland studentens aktiva kurser.")
+            raise RuntimeError("The course selection contains a course that is not among the student's active courses.")
     else:
-        print("Välj bland dina aktiva kurser:")
+        print("Choose from your active courses:")
         for course_id, course in available.items():
             print(f"  {course_id}: {course['name']} ({course['code']})")
         default_choice = f" [{', '.join(previous)}]" if previous else ""
         while True:
-            choice = input(f"Ange kurs-ID med mellanslag mellan flera{default_choice}: ").replace(",", " ").split()
+            choice = input(f"Enter course IDs, separated by spaces{default_choice}: ").replace(",", " ").split()
             selected = list(dict.fromkeys(choice or previous))
             if selected and all(course_id in available for course_id in selected):
                 break
-            print("Ange minst ett av kurs-ID-numren i listan.")
+            print("Enter at least one of the course IDs in the list.")
 
     courses = [available[course_id] for course_id in selected]
     codes = [course["code"].casefold() for course in courses]
@@ -1874,41 +1879,41 @@ def setup(
     write_json_atomic(CONFIG_FILE, {
         "base_url": base_url, "user_id": user_id, "access_token": token, "courses": courses,
     })
-    print("Canvas är anslutet. Valda kurser: " + ", ".join(course["name"] for course in courses))
+    print("Canvas is connected. Selected courses: " + ", ".join(course["name"] for course in courses))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Läs kursinnehåll, kommunikation och studieresultat från Canvas"
+        description="Read course content, communication and study results from Canvas"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
-    setup_parser = subparsers.add_parser("setup", help="Anslut ditt konto och välj kurser")
-    setup_parser.add_argument("--renew-token", action="store_true", help="Ange en ny token för samma konto")
-    setup_parser.add_argument("--keys-file", type=Path, help="Importera från en lokal keys.yaml")
-    setup_parser.add_argument("--canvas-url", default=DEFAULT_CANVAS_ORIGIN, help="Bekräftad Canvas-adress för filimport")
+    setup_parser = subparsers.add_parser("setup", help="Connect your account and choose courses")
+    setup_parser.add_argument("--renew-token", action="store_true", help="Enter a new token for the same account")
+    setup_parser.add_argument("--keys-file", type=Path, help="Import from a local keys.yaml")
+    setup_parser.add_argument("--canvas-url", help="Confirmed Canvas address, checked against the keys file")
     course_action = setup_parser.add_mutually_exclusive_group()
-    course_action.add_argument("--list-courses", action="store_true", help="Lista aktiva kurser utan att spara")
-    course_action.add_argument("--course-id", action="append", help="Spara kursval; upprepa för flera kurser")
-    sync_parser = subparsers.add_parser("sync", help="Hämta och spara aktuell Canvas-data")
-    sync_parser.add_argument("--days", type=int, default=120, help="Dagar framåt för Planner")
-    sync_parser.add_argument("--inbox", action="store_true", help="Hämta även hela Canvas-inkorgen")
-    subparsers.add_parser("status", help="Visa senast sparade körningsresultat utan nätverk")
+    course_action.add_argument("--list-courses", action="store_true", help="List active courses without saving")
+    course_action.add_argument("--course-id", action="append", help="Save the course selection; repeat for several courses")
+    sync_parser = subparsers.add_parser("sync", help="Fetch and save current Canvas data")
+    sync_parser.add_argument("--days", type=int, default=120, help="Days ahead for Planner")
+    sync_parser.add_argument("--inbox", action="store_true", help="Also fetch the whole Canvas inbox")
+    subparsers.add_parser("status", help="Show the last saved run result without network access")
     args = parser.parse_args()
 
     if args.command == "setup":
         if args.renew_token and (args.keys_file or args.list_courses or args.course_id):
-            parser.error("Importera en ny token med --keys-file eller använd --renew-token interaktivt.")
+            parser.error("Import a new token with --keys-file or use --renew-token interactively.")
         with exclusive_sync_lock():
             setup(args.renew_token, args.keys_file, args.course_id, args.list_courses, args.canvas_url)
         return
     if args.command == "sync":
         if args.days < 1:
-            parser.error("--days måste vara minst 1")
+            parser.error("--days must be at least 1")
         with exclusive_sync_lock():
             report = sync(args.days, args.inbox)
     else:
         report = load_json(LAST_RUN_FILE, {
-            "status": "Ingen synkning har körts ännu.",
+            "status": "No sync has run yet.",
             "configured": CONFIG_FILE.is_file(),
         })
     print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -1918,4 +1923,4 @@ if __name__ == "__main__":
     try:
         main()
     except (RuntimeError, EOFError, KeyboardInterrupt) as error:
-        raise SystemExit(str(error) or "Avbrutet.") from None
+        raise SystemExit(str(error) or "Cancelled.") from None

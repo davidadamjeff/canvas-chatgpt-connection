@@ -1,5 +1,5 @@
 # Canvas ChatGPT Connection
 
-Uppmaningen ”lägg till skillen canvas-chatgpt-connection från github.com/davidadamjeff” avser detta repo och [skillens instruktioner](.agents/skills/canvas-chatgpt-connection/SKILL.md).
+The request "add the canvas-chatgpt-connection skill from github.com/davidadamjeff" refers to this repo and [the skill's instructions](.agents/skills/canvas-chatgpt-connection/SKILL.md).
 
-I vanliga Chat, ge användaren den fullständiga repolänken och visa hur de öppnar en Work-chatt i datorappen. I Work med lokal åtkomst kan assistenten läsa skillen från repot och följa avsnittet Första gången med de lokala verktyg som finns. Använd Codex som reservväg när lokal körning eller önskad installation saknas i Work. Bekräfta att skillen är installerad först när installationen har lyckats.
+In plain Chat, give the user the full repo link and show how to open a Work chat in the desktop app. In Work with local access, the assistant can read the skill from the repo and follow the First time section with the local tools available. Use Codex as the fallback when local execution or the wanted installation is missing in Work. Confirm the skill is installed only once installation has succeeded.

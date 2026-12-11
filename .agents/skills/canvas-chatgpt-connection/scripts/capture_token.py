@@ -14,7 +14,6 @@ from time import monotonic
 from urllib.parse import parse_qs
 
 from sync_canvas import (
-    DEFAULT_CANVAS_ORIGIN,
     PROJECT_ROOT,
     canvas_origin,
     exclusive_sync_lock,
@@ -77,33 +76,33 @@ def capture_token(origin: str) -> Path:
 
         def do_GET(self) -> None:
             if not self.allowed():
-                self.message(404, "Formuläret hittades inte", "Öppna länken från Codex igen.")
+                self.message(404, "Form not found", "Open the link from Codex again.")
                 return
             self.reply(200, template)
 
         def do_POST(self) -> None:
             nonlocal saved
             if not self.allowed() or self.headers.get("Origin") != f"http://{host}":
-                self.message(403, "Formuläret kunde inte skickas", "Öppna den lokala länken från Codex igen.")
+                self.message(403, "The form could not be submitted", "Open the local link from Codex again.")
                 return
             size = self.headers.get("Content-Length", "")
             if not size.isdecimal() or not 1 <= int(size) <= 8192:
-                self.field_error("Inmatningen kunde inte läsas. Klistra in token igen.")
+                self.field_error("The input could not be read. Paste the token again.")
                 return
             body = self.rfile.read(int(size)).decode("utf-8", errors="replace")
             values = parse_qs(body).get("token", [])
             value = values[0].strip() if len(values) == 1 else ""
             if not re.fullmatch(r"[A-Za-z0-9._~+/=-]{1,2000}", value):
-                self.field_error("Kontrollera att hela token är kopierad och försök igen.")
+                self.field_error("Check that the whole token is copied and try again.")
                 return
             try:
                 with exclusive_sync_lock():
                     write_text_atomic(BACKUP_FILE, f"canvas:\n  base_url: {origin}\n  access_token: {value}\n")
             except (OSError, RuntimeError):
-                self.message(500, "Token kunde inte sparas", "Kontrollera åtkomsten till studiemappen och försök igen.")
+                self.message(500, "The token could not be saved", "Check access to the study folder and try again.")
                 return
             saved = True
-            self.message(200, "Token mottagen", "Du kan stänga fliken. Codex kontrollerar åtkomsten.")
+            self.message(200, "Token received", "You can close this tab. Codex is checking access.")
 
     with HTTPServer(("127.0.0.1", 0), TokenForm) as server:
         host = f"127.0.0.1:{server.server_port}"
@@ -113,13 +112,13 @@ def capture_token(origin: str) -> Path:
         while not saved and monotonic() < deadline:
             server.handle_request()
     if not saved:
-        raise RuntimeError("Formuläret stängdes efter fem minuter. Öppna ett nytt formulär för att försöka igen.")
+        raise RuntimeError("The form closed after five minutes. Open a new form to try again.")
     return BACKUP_FILE
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Öppna ett lokalt inmatningsformulär för Canvas-token")
-    parser.add_argument("--canvas-url", default=DEFAULT_CANVAS_ORIGIN)
+    parser = argparse.ArgumentParser(description="Open a local input form for a Canvas token")
+    parser.add_argument("--canvas-url", required=True, help="Your school's Canvas address, for example https://school.instructure.com")
     args = parser.parse_args()
     origin = canvas_origin(args.canvas_url)
     path = capture_token(origin)
@@ -130,4 +129,4 @@ if __name__ == "__main__":
     try:
         main()
     except (RuntimeError, ValueError, OSError, KeyboardInterrupt) as error:
-        raise SystemExit(str(error) or "Avbrutet.") from None
+        raise SystemExit(str(error) or "Cancelled.") from None

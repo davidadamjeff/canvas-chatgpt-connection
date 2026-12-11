@@ -1,56 +1,66 @@
 # Canvas ChatGPT Connection
 
-Skillen hjälper dig som studerar på Högskolan Väst att hålla koll på nya anslag, deadlines och återkoppling. Codex kan också hitta kurs-PM och seminarieinstruktioner och spara en kursöversikt med källänkar på din dator. Skillen är fristående från Högskolan Väst.
+An agent skill for ChatGPT (Work and Codex) that keeps track of your **Canvas LMS** courses: new announcements, deadlines, missing submissions, grades and teacher feedback. It saves a course overview with source links on your computer and can set up a daily morning check.
 
-## Kom igång
+Works with any school that uses Canvas. It is **read-only**: it never submits, posts or changes anything in Canvas. Not affiliated with Instructure or any school.
 
-> Lägg till skillen `canvas-chatgpt-connection` från github.com/davidadamjeff.
+## What you get
 
-Det här är rätt repo för den uppmaningen. [Skillen och alla filer den behöver](https://github.com/davidadamjeff/canvas-chatgpt-connection/tree/main/.agents/skills/canvas-chatgpt-connection) finns här på GitHub.
+- **A current overview** (`CANVAS-CURRENT.md`): new or changed announcements, missing submissions, recently graded work, upcoming deadlines from Planner, unread discussions and new course material, each with a link back to Canvas.
+- **Per-course archives** of announcements, assignments, modules, pages, files, discussions and quizzes, so changes between syncs are detected.
+- **Optional Google Drive check** of your study group's folder in the same pass.
+- **Optional daily check** that reports only what is new since the last run.
 
-Om du börjar i vanliga **Chat**, byt till **Work** i ChatGPT-appen på datorn och öppna en Work-chatt. Välj **Lokal** om appen visar det valet. I Work kan du skriva:
+## Get started
 
-> Hämta https://github.com/davidadamjeff/canvas-chatgpt-connection lokalt, läs skillens SKILL.md och hjälp mig att göra min första Canvas-koll.
+In the ChatGPT desktop app, open a **Work** chat (choose **Local** if asked) and write:
 
-Work kan använda lokala filer och verktyg när de är tillgängliga. Om Work saknar den lokala åtkomst som behövs, eller om du vill installera skillen med den verifierade installationsvägen, byt till **Codex** och skriv:
+> Fetch https://github.com/davidadamjeff/canvas-chatgpt-connection locally, read the skill's SKILL.md and help me do my first Canvas check.
 
-> Installera skillen från https://github.com/davidadamjeff/canvas-chatgpt-connection/tree/main/.agents/skills/canvas-chatgpt-connection och hjälp mig att göra min första Canvas-koll.
+Or install it in **Codex**:
 
-Efter installation i Codex kan du använda `$canvas-chatgpt-connection`. [OpenAI om Chat, Work och Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex).
+> Install the skill from https://github.com/davidadamjeff/canvas-chatgpt-connection/tree/main/.agents/skills/canvas-chatgpt-connection and help me do my first Canvas check.
 
-### Första steget är din godkända Canvas-token
+After installing in Codex you can call it with `$canvas-chatgpt-connection`. See [OpenAI on Chat, Work and Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex).
 
-Instruktionen för hur du hämtar din Canvas-token finns på **[hv-skill.lovable.app](https://hv-skill.lovable.app)**. Följ den först, så har du en token att klistra in i formuläret nedan.
+The assistant will ask for your school's Canvas address (for example `https://yourschool.instructure.com`) and then pick one of two modes.
 
-1. Codex ger dig en länk till ett formulär som körs på din dator. Öppna länken, klistra in token i det maskerade fältet och välj **Fortsätt**. Formuläret stängs när webbläsaren tillåter det och Codex fortsätter i chatten. Om du redan har en lokal `keys.yaml` kan Codex använda den.
-2. Codex verifierar kontot och väljer kurserna du vill följa. Om kursvalet behöver förtydligas frågar Codex i chatten. Du behöver inte öppna terminalen.
-3. Innan första hämtningen frågar skillen om du vill koppla Google Drive och ta med din basgrupps dokument i samma översikt. För HV:s magisterprogram söker den efter mappen **Basgrupp 3** om du inte anger en annan grupp eller delar en direktlänk. Tackar du nej går den vidare med Canvas.
+### Mode 1: API sync (recommended)
 
-API-synken använder Python 3.10 eller senare och curl. Codex kör skriptet åt dig. Du kan också använda Canvas i webbläsaren om du vill fortsätta utan API-synk.
+1. **Create a token** in Canvas: **Account → Settings → + New Access Token**, then copy it. Some schools disable this; ask your Canvas support, or use browser mode.
+2. The assistant gives you a link to a form that runs **on your own computer**. Paste the token there and click **Continue**. The token never goes through the chat.
+3. The assistant verifies the account, lets you pick courses and runs the first sync.
 
-Vid första hämtningen kan appen be om åtkomst till din studiemapp för att spara anslutningen och kursinformationen. Den kan också be om åtkomst till din Canvas-adress för att läsa kurserna. Codex förklarar vad den behöver tillgång till.
+Needs Python 3.10+ and curl. You don't have to open a terminal; the assistant runs the script.
 
-Efter den första lyckade Canvas-kollen frågar skillen om du vill ha automatisk bevakning varje morgon för nya och ändrade händelser, anslag och deadlines.
+### Mode 2: Browser only
 
-## Om du bara vill kolla Canvas i webbläsaren
+No token or Python needed. The assistant opens Canvas in its built-in browser, you log in yourself, and it reads your courses from there:
 
-Du kan göra en Canvas-koll direkt i **Work** med den inbyggda webbläsaren.
+> Open https://yourschool.instructure.com with @Browser and let me log in myself. Check new announcements and deadlines for the coming week, link to the Canvas sources and save the overview in my local Canvas-Study folder.
 
-> Öppna https://hv.instructure.com/ med @Browser och låt mig logga in själv. Kolla nya kursbesked och deadlines den närmaste veckan. Länka till Canvas-källorna och spara översikten i min lokala mapp Canvas-studiestod.
+## Your data
 
-## Högskolan Väst i webbläsaren
+- Everything is stored in `~/Canvas-Study/` (private, mode 0700). Course data, `installation.json` and the token backup (`.study-tools/token-backup.yaml`) stay there and never go into Git.
+- The token is sent only to your school's Canvas API; the script refuses requests to any other host.
+- Canvas content the assistant reads to answer you may be processed by ChatGPT.
+- The Inbox is fetched only when you explicitly ask, without marking messages as read.
+- Canvas remains the official source for anything that matters.
 
-1. Be Codex kolla Canvas. Skillen öppnar [HV Canvas](https://hv.instructure.com/) i Codex inbyggda webbläsare.
-2. När Codex lämnar över, logga in med ditt HV-konto och välj **Ge tillbaka kontrollen**. Du behöver inte skriva i chatten. Codex stänger inloggningsfliken den öppnade och hämtar kursinformationen i bakgrunden.
+## Running the script yourself
 
-Webbläsaren behåller din inloggning tills Canvas ber om en ny. Codex kan använda den aktiva inloggningen för frågor som ”Vad är nytt i mina kurser och vilka deadlines har jag de närmaste sju dagarna?” Du behöver ingen API-token eller Python för webbläsarläget. Om du redan är inloggad i en annan ansluten webbläsare kan du välja Canvas-fliken med `@`. [OpenAI om webbläsaren](https://learn.chatgpt.com/docs/browser).
+```bash
+cd .agents/skills/canvas-chatgpt-connection/scripts
+python3 sync_canvas.py setup --canvas-url https://yourschool.instructure.com   # prompts for token, pick courses
+python3 sync_canvas.py sync            # fetch and write ~/Canvas-Study/CANVAS-CURRENT.md
+python3 sync_canvas.py sync --inbox    # also fetch the Canvas inbox
+python3 sync_canvas.py status          # last run, no network
+```
 
-För magisterprogrammet i ledarskap känner skillen igen kurskoderna och vet var den ska leta efter bland annat kurs-PM, basgruppsuppgifter och seminarier. Varje students Canvas-konto och kursomgång avgör vilka besked som gäller.
+## Program guides
 
-## Dina uppgifter
+[`references/programs/`](.agents/skills/canvas-chatgpt-connection/references/programs/) holds optional knowledge about specific programs: course codes, where instructions usually live, which parts are group vs individual. It currently has one example (University West, Sweden). Pull requests with guides for other programs are welcome.
 
-Skillen skapar en synlig mapp som heter `Canvas-studiestod` direkt i din lokala hemmapp för kursinformation och länkar. Codex frågar efter åtkomst om en kursfil saknas eller om appen behöver skrivåtkomst till mappen. Relevanta kursfiler kan laddas ner när du behöver dem. Du kan också be om en lokal att-göra-lista.
+## Upgrading from the Swedish version
 
-Canvas-innehåll som Codex läser för att svara kan behandlas av ChatGPT i båda lägena. Formuläret sparar din senast inskickade token lokalt i `.study-tools/token-backup.yaml` i studiemappen, så att Codex kan fortsätta om anslutningen avbryts. Den verifierade anslutningen sparas i `installation.json`. Inkorgen hämtas separat när du uttryckligen ber om den. Canvas är källan för officiella besked.
-
-Be Codex uppdatera kursvalet om det ändras. Om din token går ut kan du lämna en ny för samma Canvas-konto på samma sätt.
+Earlier versions stored data in `~/Canvas-studiestod/` with Swedish file names. If that folder exists and `~/Canvas-Study/` doesn't, the script keeps using the old folder. To switch, rename it to `~/Canvas-Study` (old file names are still read).

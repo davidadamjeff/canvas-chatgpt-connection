@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="sv">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Anslut Canvas</title>
+  <title>Connect Canvas</title>
   <style>
     :root {
       color-scheme: light;
@@ -105,22 +105,22 @@
 <body>
   <main>
     <!-- canvas-content-start -->
-    <h1>Anslut Canvas</h1>
+    <h1>Connect Canvas</h1>
     <div class="intro">
-      <p>För att ChatGPT ska kunna läsa dina kurser i Canvas behöver du en godkänd åtkomsttoken.</p>
+      <p>To let ChatGPT read your Canvas courses, you need an approved access token.</p>
       <ol>
-        <li>Om du saknar en token, följ <a href="https://hv-skill.lovable.app" target="_blank" rel="noopener noreferrer">instruktionen för att hämta din Canvas-token på hv-skill.lovable.app</a>.</li>
+        <li>No token yet? In Canvas, open <strong>Account → Settings</strong>, choose <strong>+ New Access Token</strong>, and copy the token. Some schools turn this off; ask your Canvas support if the button is missing.</li>
       </ol>
     </div>
     <form method="post" autocomplete="off">
-      <label for="token">Canvas-token</label>
+      <label for="token">Canvas token</label>
       <input id="token" name="token" type="password" maxlength="2000"
-             placeholder="Klicka här och klistra in din token"
+             placeholder="Click here and paste your token"
              autocomplete="off" spellcheck="false" aria-describedby="local-note" required>
       <!-- canvas-feedback -->
       <p class="feedback" id="submit-feedback" role="alert"></p>
-      <button type="submit">Fortsätt</button>
-      <p class="note" id="local-note"><em>Token matas in och sparas lokalt på din dator. Skillen skickar den bara till Canvas när den läser dina kurser.</em></p>
+      <button type="submit">Continue</button>
+      <p class="note" id="local-note"><em>The token is entered and stored locally on your computer. The skill only sends it to Canvas when it reads your courses.</em></p>
     </form>
     <!-- canvas-content-end -->
   </main>
@@ -135,7 +135,7 @@
         event.preventDefault();
         feedback.textContent = "";
         button.disabled = true;
-        button.textContent = "Skickar…";
+        button.textContent = "Sending…";
 
         try {
           const response = await fetch(window.location.href, {
@@ -145,27 +145,27 @@
             redirect: "error",
           });
           if (response.status === 400) {
-            feedback.textContent = "Kontrollera att hela token är kopierad och försök igen.";
+            feedback.textContent = "Check that the whole token is copied and try again.";
             field.focus();
             return;
           }
           if (response.status === 500) {
-            feedback.textContent = "Token kunde inte sparas. Kontrollera åtkomsten till studiemappen och försök igen.";
+            feedback.textContent = "The token could not be saved. Check access to the study folder and try again.";
             return;
           }
           if (!response.ok) throw new Error();
 
           form.reset();
           form.hidden = true;
-          document.querySelector("h1").textContent = "Token mottagen";
+          document.querySelector("h1").textContent = "Token received";
           document.querySelector(".intro").textContent =
-            "Codex kontrollerar åtkomsten. Du kan stänga fliken.";
+            "Codex is checking access. You can close this tab.";
           window.close();
         } catch {
-          feedback.textContent = "Öppna länken från Codex igen om formuläret har stängts.";
+          feedback.textContent = "Open the link from Codex again if the form has closed.";
         } finally {
           button.disabled = false;
-          button.textContent = "Fortsätt";
+          button.textContent = "Continue";
         }
       });
     }
